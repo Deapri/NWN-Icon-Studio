@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icon dye study</title><style>
+body{background:#10181b;color:#eee7da;font:16px/1.5 system-ui;max-width:760px;margin:8vh auto;padding:20px}
+small{color:#f1c283;letter-spacing:2px}h1{font:34px Georgia;margin:10px 0 24px}p{color:#aec3be;font-size:14px}
+main{background:#1c292e;border:1px solid #37474b;border-radius:14px;padding:24px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+#views{display:flex;align-items:center;gap:20px}.frame{position:relative;background:radial-gradient(#36474a,#121b1e);border-radius:7px}
+.layer{position:absolute;inset:0;background-repeat:no-repeat;image-rendering:pixelated}
+#controls{min-width:230px;flex:1}
+label{display:grid;grid-template-columns:80px 1fr 38px;gap:10px;margin:16px 0}
+output{text-align:right;color:#edc587}input{accent-color:#f1c283;width:100%}
+</style>
+<small>NWN ICON STUDIO &nbsp; / &nbsp; NUI EXPERIMENT</small>
+<h1>Independent armour dyes</h1><main><div id="views"></div><div id="controls"></div></main>
+<p>Each slider selects one available swatch from a separate sheet. Previews use the source palette and PNG copies of the TGA layers. These are browser composites. A stock client would need a matching inventory draw routine.</p>
+<script>
+const layout=LAYOUT_JSON
+const [w,h]=layout.tile
+const frames=[Math.min(4,Math.floor(320/h)),1].map(zoom=>{
+ const el=document.createElement('div');el.className='frame';el.style.width=w*zoom+'px';el.style.height=h*zoom+'px'
+ document.querySelector('#views').append(el);return [el,zoom]
+})
+for(const layer of layout.layers){
+ const parts=frames.map(([el,zoom])=>{
+  const d=document.createElement('div');d.className='layer';d.style.backgroundImage='url('+layer.resref+'.png)'
+  d.style.backgroundSize=w*zoom*(layer.slot===null?1:16)+'px auto';el.append(d);return [d,zoom]
+ })
+ if(layer.slot===null)continue
+ const label=document.createElement('label'),input=document.createElement('input'),value=document.createElement('output')
+ label.append(layer.channel,input,value);input.type='range';input.min=0;input.max=layer.count-1;input.value=(layer.slot*43+15)%layer.count
+ input.oninput=()=>{let n=Number(input.value);value.textContent=n;for(const [el,z] of parts)el.style.backgroundPosition=(-(n%16)*w*z)+'px '+(-Math.floor(n/16)*h*z)+'px'}
+ input.oninput();document.querySelector('#controls').append(label)
+}
+</script></html>

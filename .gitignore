@@ -1,0 +1,27 @@
+# Local Python environment and development tools
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.vscode/
+.idea/
+.env
+.DS_Store
+Thumbs.db
+
+# Windows launcher build and packaged downloads
+/Start Icon Studio.exe
+/NWN-Icon-Studio*.zip
+
+# Local Studio settings, saved work and export folders
+locations.json
+icon-recipe*.json
+icon-run-*/
+
+# Game archives from local testing
+*.hak
+*.mod
+*.bif
+*.key
+*.erf

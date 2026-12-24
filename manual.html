@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NWN Icon Studio · Quick guide</title>
+<style>
+:root{--ink:#193739;--body:#283b3b;--muted:#506564;--teal:#08665d;--rule:#cdd8d1;--paper:#fffdf7;--cream:#f4f1e7}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.57 system-ui,sans-serif;background:var(--paper);color:var(--body)}
+header{background:#172426;color:#f9f4e8;border-bottom:3px solid #dca767}
+header div,main{width:min(1080px,93%);margin:auto}
+header div{display:flex;align-items:center;gap:12px;padding:16px 0;font:23px Georgia,serif}
+header small{margin-left:auto;font:13px system-ui,sans-serif;color:#cfddd8}
+main{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:clamp(24px,5vw,74px);padding:38px 0 54px}
+nav{position:sticky;top:28px;align-self:start;display:grid;gap:3px;font-size:14px}
+nav a{color:var(--ink);padding:7px 12px;border-left:2px solid var(--rule);text-decoration:none}
+nav a:hover,nav a:focus-visible{background:#e7f3eb;border-color:var(--teal);color:var(--teal)}
+nav p{font-size:13px;color:var(--muted);padding:12px}
+nav span,.eyebrow{font-size:12px;letter-spacing:.12em;font-weight:700;color:var(--teal);text-transform:uppercase}
+nav span{padding:0 0 9px 12px}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+article{min-width:0;max-width:760px}
+section{scroll-margin-top:24px}
+section+section{margin-top:40px;padding-top:30px;border-top:1px solid var(--rule)}
+h1,h2,h3,strong,dt{color:var(--ink)}
+strong{hyphens:none}
+h1,h2{font:normal clamp(28px,3vw,35px)/1.13 Georgia,serif;margin:.27em 0 .5em;letter-spacing:-.015em}
+h1{font-size:clamp(34px,4vw,45px)}
+h3{font-size:18px;margin:1.2em 0 .25em}
+p{margin:.45em 0 .9em}
+ol{padding-left:1.55em;margin:1em 0}
+li{padding-left:.32em;margin-bottom:.8em}
+li::marker{color:var(--teal);font-weight:bold}
+code,kbd,pre{font: .9em/1.45 ui-monospace,Consolas,monospace}
+code,kbd{background:var(--cream);padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eff2ec;color:var(--ink);padding:12px 16px;border-left:3px solid #73a392;margin:.6em 0 1em;user-select:all}
+aside{background:#f4efdf;padding:13px 17px;border-left:3px solid #d5964f;margin:15px 0}
+.example{display:grid;grid-template-columns:minmax(238px, .9fr) minmax(245px,1.2fr);gap:24px;align-items:center;margin:18px 0 12px}
+figure{margin:0;break-inside:avoid}
+.panel{padding:15px;background:#192225;color:#c0cdcf;border-radius:10px;font-size:13px;line-height:1.5}
+.panel b{display:block;font-weight:600;color:#f1c283;letter-spacing:.08em;font-size:11px;text-transform:uppercase;margin-bottom:11px}
+.panel .field,.panel pre{display:block;background:#111a1d;color:#f2eee4;border:1px solid #64777b;border-radius:6px;padding:7px 10px;margin:4px 0 12px}
+.panel .field:after{content:'⌄';float:right}
+.panel pre{font-size:14px;border:2px solid #f1c283;line-height:1.55}
+.panel .labels{display:flex;gap:16px;font-size:12px;color:#ede9e1}
+figcaption{font-size:14px;line-height:1.5;color:var(--muted)}
+figcaption p:first-child{margin-top:0}
+.sample{display:inline-block;vertical-align:middle;width:1em;height:1em;margin-right:.28em;border:1px solid #0003;border-radius:3px}
+.wine{background:#ac425d}.blue{background:#3684b5}.green{background:#67905b}
+.swatches{display:flex;flex-wrap:wrap;gap:5px 14px;margin:9px 0;font-weight:600;color:var(--ink)}
+.swatches span{white-space:nowrap}
+.swatches .sample{width:1.15em;height:1.15em}
+table{width:100%;border-collapse:collapse;margin:1em 0;font-size:15px}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--rule);padding:9px 10px}
+th{color:var(--ink)}thead th{background:#edf2ea}tbody th{width:26%}
+dl{margin-bottom:0}dt{font-weight:bold;margin-top:1em}dd{margin:.18em 0 0}
+footer{margin-top:32px;font-size:14px;color:var(--muted)}
+@media(max-width:900px){main{display:block;padding-top:16px}nav{position:static;display:flex;gap:4px;flex-wrap:wrap;margin:0 0 25px}nav span,nav p{display:none}nav a{padding:4px 9px}article{margin:auto}}
+@media(max-width:600px){body{font-size:15px}header div{font-size:19px}header small{font-size:12px}.example{grid-template-columns:1fr;gap:12px}th,td{font-size:14px;padding:7px 5px}header svg{width:26px}}
+@page{margin:15mm}
+@media print{
+ body{font:10pt/1.32 system-ui,sans-serif;background:white;color:#111}
+ header,nav,footer{display:none}main,article{display:block;width:100%;max-width:none;padding:0}
+ p,li{margin-bottom:.55em} h1,h2{font-size:20pt}h3{font-size:12pt}h1,h2,h3,dt{break-after:avoid}
+ section+section{margin-top:20px;padding-top:14px}section.newpage{break-before:page;margin-top:0;border:0;padding:0}
+ li,tr,dd,aside,pre{break-inside:avoid}a{color:inherit;text-decoration:none}
+ .example{grid-template-columns:42% 1fr}.panel,.sample{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ figcaption,td,th,table{font-size:10pt}td,th{padding:6px}pre{font-size:9.5pt}
+}
+</style>
+</head>
+<body id="top">
+<header><div>
+<svg width="33" height="33" viewBox="0 0 40 40" fill="none" stroke="#edbf82" stroke-width="1.6" aria-hidden="true"><path d="M20 2 37 12v16L20 38 3 28V12Z M3 12l17 10 17-10 M20 22v16 M12 7l17 10v10 M28 7 11 17v10"/><path d="M20 9 26 13 20 17 14 13Z" fill="#edbf82"/></svg>
+NWN Icon Studio <small>Quick guide · 0.2.11</small>
+</div></header>
+<main>
+<nav aria-label="Guide sections">
+<span>What do you need?</span>
+<a href="#first">Make my first icon</a>
+<a href="#colours">Try three robe colours</a>
+<a href="#save">Save or export?</a>
+<a href="#queue">Make a batch</a>
+<a href="#parts">Combine pieces</a>
+<a href="#fixed">Dye a fixed image</a>
+<a href="#help">Fix a problem</a>
+<a href="#setup">Set up Studio</a>
+<a href="#install">Start on Windows</a>
+<p>Keep this guide beside Studio while you work. You can also print it with your browser’s Print command.</p>
+</nav>
+<article>
+<section id="first">
+<div class="eyebrow">NWN Icon Studio &nbsp; / &nbsp; Getting started</div>
+<h1>Make your first inventory icon</h1>
+<p>Make an icon for a long, embroidered robe from <strong>Neverwinter Nights: Enhanced Edition</strong>. You’ll compare it with the game’s original icon, then make three colour variations. All you need is an installed copy of NWN:EE. You can leave the game closed.</p>
+<p>New to Studio? <a href="#install">Start on Windows</a> or <a href="#unix">start on Linux or macOS</a>. Already have the robe on screen? <a href="#colours">Try three colours</a>.</p>
+<ol>
+<li><strong>Choose the game files.</strong> Open <strong>Sources &amp; output</strong> and click <strong>Add files</strong>. In the NWN:EE installation folder, open <code>data</code> and select <code>nwn_base.key</code>. For this exercise use just that file. Leave the <code>.bif</code> files beside it.</li>
+<li><strong>Choose where to save.</strong> Click <strong>Browse</strong> beside <strong>Output folder</strong>. Choose an existing folder outside the game, then click <strong>Apply &amp; scan</strong>.</li>
+<li><strong>Find the robe.</strong> In <strong>Library</strong>, set <strong>Source 2DA</strong> to <strong>All models</strong>. Type <code>pfh0_robe006</code> in <strong>Find model</strong> and click the matching name. The character after the <code>h</code> is a zero.</li>
+<li><strong>Compare the icons.</strong> Below the large preview, find <strong>Original</strong> (<code>ipf_robe006.plt</code>) and <strong>New · actual size</strong>. The new icon is 64 × 128 pixels. Check the sleeves and hem against both backgrounds with <strong>Backdrop</strong>.</li>
+<li><strong>Export your first icon.</strong> Under <strong>Output</strong>, choose <strong>PNG</strong> and leave <strong>Output name</strong> blank. Click <strong>Export scene</strong>.</li>
+</ol>
+<aside><strong>Find your PNG.</strong> Open the new <code>icon-run-…</code> folder in your chosen destination, then open <code>001</code>. Look for <code>ipf_robe006.png</code>. Each export gets a new folder. The original robe and inventory icon stay in the game files.</aside>
+<h3>Prefer browsing by row?</h3>
+<p>Choose <code>parts_robe.2da</code> under <strong>Source 2DA</strong>. Choose <strong>Row</strong> 6 and set <strong>Body prefix</strong> to <code>pfh0</code>. Click <code>pfh0_robe006</code> in the results. Both routes open the same model. The row selects the design and the prefix selects the body it fits.</p>
+</section>
+<section id="colours" class="newpage">
+<div class="eyebrow">Icon dyes &nbsp; / &nbsp; Colour list</div>
+<h2>One robe, three colours</h2>
+<p>Start with <a href="#first">the NWN:EE robe <code>pfh0_robe006</code></a>. A dye slot controls one part of the image. On this robe, <strong>Cloth 2</strong> colours the sleeves and outer skirt panels. Watch the patterned strip down the centre as you change the fabric around it.</p>
+<ol>
+<li>Find <strong>Icon dyes</strong> at the top right. In a narrow window, scroll down past the queue. Look for <strong>Cloth 2</strong> in the line under <strong>Fixed-colour art</strong>. Leave <strong>Keep original colours</strong> selected for this robe.</li>
+<li>Open <strong>Colour list</strong> if it’s folded up. Change <strong>Single colours apply to</strong> from <strong>All armour slots</strong> to <strong>Cloth&nbsp;2</strong>. This keeps the other fabrics and leather at their preview colours.</li>
+<li>Click the large box immediately <strong>above Import list</strong>. Faint grey numbers are a hint and disappear as you type. If you already have a list you want to keep, use <strong>Save list</strong> before replacing it.</li>
+</ol>
+<figure class="example">
+<div class="panel" aria-label="Example of the colour list in Studio">
+<b>Colour list · Example</b>
+Single colours apply to
+<span class="field">Cloth 2</span>
+Metal 1, 2 · Cloth 1, 2 · Leather 1, 2
+<pre id="single">96
+27
+104</pre>
+<div class="labels"><span>Import list</span><span>Save list</span><span>Clear</span></div>
+</div>
+<figcaption>
+<p><strong>Copy the three numbers in the outlined box.</strong> Paste them into Studio on separate lines. Each number picks a row from your cloth palette.</p>
+<p>Check the three small previews below the box. With the base game cloth palette, the sleeves and outer panels should appear in this order.</p>
+<div class="swatches"><span><i class="sample wine"></i>96 · Wine red</span><span><i class="sample blue"></i>27 · Blue</span><span><i class="sample green"></i>104 · Green</span></div>
+<p>The centre strip keeps its starting colour. If the whole robe changes, check that <strong>Cloth 2</strong> is selected.</p>
+<p>The large view still shows your starting colours. Hover over a small preview to see which slot changed.</p>
+</figcaption>
+</figure>
+<p><strong>Click Export scene once.</strong> Keep PNG for this exercise. You can leave <strong>Experimental NUI layers</strong> off. Look for <strong>3 colour variants</strong> in the result. Inside the newest run folder, open <code>001/colours/review.png</code> to see them together. That folder also holds the numbered PNG and TGA files and a <code>colours.json</code> record of each choice.</p>
+<h3>Want to change two fabrics at once?</h3>
+<p>Replace the three lines with the two lines below. Each line describes a whole outfit. Read the six columns from left to right. These lines work the same way whichever slot you chose above.</p>
+<p><strong>Metal 1, Metal 2, Cloth 1, Cloth 2, Leather 1, Leather 2</strong></p>
+<pre id="paired">,,96,27,,
+,,27,96,,</pre>
+<p>The first line gives the robe a wine-red centre and blue sleeves. The second swaps those colours. Keep the commas at both ends. Each empty field leaves that material at its preview colour.</p>
+<p>Use <strong>Clear</strong> beside <strong>Save list</strong> when you finish. Otherwise the list can carry over to the next model.</p>
+</section>
+<section id="save" class="newpage">
+<div class="eyebrow">Files &nbsp; / &nbsp; Quick reference</div>
+<h2>Which button do I use?</h2>
+<p>A scene is the item on screen and the settings you chose for it. <strong>Export</strong> creates image files in your output folder. <strong>Save</strong> downloads a scene, queue or colour list through your browser. You can export without saving first.</p>
+<table>
+<thead><tr><th scope="col">Button</th><th scope="col">When to use it</th></tr></thead>
+<tbody>
+<tr><th scope="row">Export scene</th><td>Make the icon on screen and any colour variations listed for it.</td></tr>
+<tr><th scope="row">Save list</th><td>Reuse the lines you typed. Open the CSV with <strong>Import list</strong> and pick the target slot again.</td></tr>
+<tr><th scope="row">Save scene</th><td>Save the current model, framing, dye slots, painting and colour list. Keep the source files available.</td></tr>
+<tr><th scope="row">Add to queue</th><td>Keep a copy of this scene while you work on another. Queue up to 500 jobs. Use smaller batches if Studio says the request is too large.</td></tr>
+<tr><th scope="row">Save queue</th><td>Save all the jobs in your queue together in one file.</td></tr>
+<tr><th scope="row">Export queue</th><td>Render the queued copies. Add your latest edits to the queue first if you want to include them.</td></tr>
+<tr><th scope="row">Open scene or queue</th><td>Choose the file you downloaded with <strong>Save scene</strong> or <strong>Save queue</strong>. You can also open <code>report.json</code> from an earlier export. Save your current queue first, as this replaces it. Your selected output folder stays in place. To change it, open <strong>Sources &amp; output</strong> and click <strong>Apply &amp; scan</strong>. Use the same source order when you move a scene or queue to another computer. New saves identify files by name and source number. Older copies may include private folder paths.</td></tr>
+</tbody>
+</table>
+<h3>Which format?</h3>
+<p><strong>PNG</strong> is the easiest first check. <strong>PLT + PNG</strong> keeps dyeable regions in the main PLT and includes a preview. <strong>BioWare DDS + TGA + PNG</strong> requires a 64 × 64 canvas. Check the existing icon family before choosing a game format.</p>
+<p>The extra PNG and TGA copies keep the colours you chose. They won’t change when a player dyes the item. You’ll still need to install the icons and assign them to items.</p>
+</section>
+<section id="queue">
+<h2>Make a batch</h2>
+<p>For one robe in many colours, use one scene and a colour list. For three different robes, frame each one and click <strong>Add to queue</strong> each time. Check the count, then click <strong>Export queue</strong>. The folders <code>001</code>, <code>002</code> and <code>003</code> follow the queue order.</p>
+<p>Click a queue entry to edit a copy. To keep a revision, add it to the queue, check the new entry, then remove the old one with its <strong>×</strong>. Save the queue before closing the tab.</p>
+</section>
+<section id="parts" class="newpage">
+<div class="eyebrow">Working with parts</div>
+<h2>Combine pieces in one icon</h2>
+<p><strong>Clothing.</strong> With <code>pfh0_robe006</code> on screen, switch to <strong>All models</strong>, click <strong>Add part</strong> and replace the search text with <code>pfh0_chest003</code>. Click the result. Studio crosses out the chest piece in <strong>Assembly</strong> because this robe hides it. Turn on <strong>Ignore hide flags</strong> under <strong>Appearance</strong> to compare, then switch it back.</p>
+<p><strong>Weapons.</strong> In <strong>All models</strong>, select <code>wswss_b_011</code> and click <strong>Weapon set</strong>. Studio finds the matching middle and top pieces for this short sword. Use <strong>Add part</strong> to mix different sets. Try <strong>Long blade</strong> under <strong>Camera</strong> for a sword. Set <strong>Width</strong> to 100 to see its natural proportions.</p>
+<p><strong>Need separate pieces that line up?</strong> Frame the whole assembly, then check <strong>Also render parts in the same frame</strong> under <strong>Output</strong>. Use <strong>Lock framing</strong> to carry that placement to another set. Check the separate images for clipping.</p>
+</section>
+<section id="fixed">
+<h2>Give a fixed image dyeable regions</h2>
+<ol>
+<li>In <strong>Library</strong>, expand <strong>Use existing icon artwork</strong>. Enter <code>iashlw_011.dds</code> from the base game or the full filename of your own icon. Click <strong>Load icon</strong>. This replaces the current assembly in the editor.</li>
+<li>For a fixed-colour image, set <strong>Fixed-colour art</strong> to <strong>Assign to Cloth 1</strong> or another starting material. Studio uses the image’s light and shade and replaces the original hues in this copy.</li>
+<li>To give a detail its own colour, click <strong>Paint slots</strong>, choose <strong>Leather 1</strong> and brush over the detail. Turn off <strong>Show channel colours</strong> to check it. Click <strong>Apply painting</strong>, then <strong>Save scene</strong> to keep the assignments.</li>
+<li>Choose <strong>PLT + PNG</strong> and click <strong>Export scene</strong>. Inspect the preview before using the PLT. Only the inventory image changes.</li>
+</ol>
+<aside><strong>What do the original swatches mean?</strong> The labels under <strong>Original dyes</strong> identify regions in the original PLT. The swatches show Studio’s preview tints. The item supplies its actual dye values in game.</aside>
+</section>
+<section id="help">
+<h2>When something looks wrong</h2>
+<dl>
+<dt>I can’t find the example robe.</dt>
+<dd>In <strong>Sources &amp; output</strong>, check that you added <code>nwn_base.key</code> itself with <strong>Add files</strong>. Adding the <code>data</code> folder skips KEY files. Click <strong>Apply &amp; scan</strong> and search <strong>All models</strong> for <code>pfh0_robe006</code>.</dd>
+<dt>A sleeve or hem is cut off.</dt>
+<dd>Under <strong>Camera</strong>, choose <strong>Apparel</strong> and lower <strong>Zoom</strong>. Click a number beside a slider to type a whole number. Press <kbd>Enter</kbd> to keep it or <kbd>Esc</kbd> to undo the edit.</dd>
+<dt>Studio asks whether to open a large model.</dt>
+<dd>Check the name and size. Choose <strong>Open model</strong> to continue or <strong>Cancel</strong> to return to your previous preview. A queue asks before it writes files. Rescanning clears approvals. Large files can be perfectly valid.</dd>
+<dt>Studio says a node name was reused.</dt>
+<dd>A model can give two parts the same name. Studio keeps both and tells you which names it found. If it cannot identify the parent, it stops that model and explains why. A model that reads successfully can still need a visual check.</dd>
+<dt>Where are my files?</dt>
+<dd>Look for the run folder shown below Export in the destination you chose. Open <strong>Sources &amp; output</strong> to see the full location. New reports use source numbers, archive names and asset names so they can travel with your work.</dd>
+<dt>My model needs a texture.</dt>
+<dd>Add the folder or archive containing the named texture under <strong>Sources &amp; output</strong>, then <strong>Apply &amp; scan</strong>. Check <strong>Resolved files &amp; conflicts</strong> to see which file Studio used.</dd>
+<dt>The colour list shows an error.</dt>
+<dd>Pick a slot listed under <strong>Fixed-colour art</strong>. If a palette file is missing, add the named file or try a tint such as <code>#698C99</code> on its own line. Studio previews the first 12 lines and accepts up to 256 variations.</dd>
+<dt>Export scene is greyed out.</dt>
+<dd>Check the message above <strong>Output</strong> and below the colour list. If the image is clipped, unlock the framing and reduce <strong>Zoom</strong>. Try PNG to check whether the selected format is the obstacle.</dd>
+</dl>
+</section>
+<section id="setup" class="newpage">
+<div class="eyebrow">First run</div>
+<h2>Set up Studio</h2>
+<p>On your first run, open Studio for <a href="#install">Windows</a> or <a href="#unix">Linux or macOS</a>. The <strong>Sources &amp; output</strong> window tells Studio where to find artwork and where to save your icons.</p>
+<h3>Follow the robe example</h3>
+<p>Use <strong>Add files</strong> to select <code>data/nwn_base.key</code> in your Neverwinter Nights: Enhanced Edition installation. That file is the index to the game’s archives. Keep the neighbouring <code>.bif</code> files in place. You can do the whole <a href="#first">first icon exercise</a> without a module, HAK or override.</p>
+<h3>Use your own project files</h3>
+<ol>
+<li><strong>Add your sources.</strong> Use <strong>Add files</strong> for individual HAKs, tables or loose files. <strong>Add folder</strong> includes subfolders. You can also paste full paths, one per line.</li>
+<li><strong>Check the order.</strong> The first matching file wins. Put your overrides first, then project archives, then <code>nwn_base.key</code>. If the robe or colours differ from the example, check <strong>Resolved files &amp; conflicts</strong> for an override.</li>
+<li><strong>Pick a destination.</strong> Under <strong>Output folder</strong>, click <strong>Browse</strong>, choose an existing folder separate from your sources and click <strong>Apply &amp; scan</strong>.</li>
+</ol>
+<h3>When you come back</h3>
+<p>Studio remembers your source order and output folder after a successful <strong>Apply &amp; scan</strong>. Refreshing the tab brings back the open library. Use <strong>Rescan</strong> if you edited a file. Save your scene or queue before refreshing to keep your work.</p>
+<p>When you start Studio again, review the paths and click <strong>Apply &amp; scan</strong>. You can change a missing path or reconnect a drive first. On a shared PC, clear <strong>Remember these paths on this computer</strong> before applying. A successful scan then removes any saved paths from your settings.</p>
+</section>
+<section id="install" class="newpage">
+<h2>Start on Windows</h2>
+<p>You only need <strong>Start Icon Studio.exe</strong>. If it came in a ZIP, right-click the ZIP, choose <strong>Extract All</strong>, then open the extracted folder.</p>
+<ol>
+<li>Double-click <strong>Start Icon Studio</strong>, the application with the gold box icon. Windows may hide the <code>.exe</code> ending.</li>
+<li>Leave <strong>Create a desktop shortcut</strong> ticked if you want one. Click <strong>Set up and open</strong>. The first setup downloads about 50 MB. Studio keeps its own copy of Python and the image tools in your Windows account.</li>
+<li>When the editor opens in your browser, minimise the small Studio window. If the browser doesn’t open, click <strong>Open browser</strong>. Now <a href="#first">make the robe icon</a> or <a href="#setup">add your own sources</a>.</li>
+</ol>
+<p>To reopen the editor, click <strong>Open browser</strong> in the launcher. The address bar hides the private part of the link. A bookmark won’t reopen the session.</p>
+<p><strong>Next time</strong>, double-click the <strong>NWN Icon Studio</strong> desktop shortcut or the same launcher. You can work offline once setup is complete.</p>
+<p><strong>When you finish</strong>, save any scenes or queues you want to keep. Click <strong>Stop Studio</strong> in the small window, or close the editor tab. If your browser closes unexpectedly, Studio waits about 20 seconds for the editor to reconnect, lets an active export finish, then shuts down. Unsaved edits can be lost. Leaving only this guide open won’t keep Studio running.</p>
+<p><strong>If setup fails</strong>, check your connection and choose <strong>Try again</strong>. If Studio offers <strong>Repair and open</strong>, it needs to download its tools again. Your game files stay in place.</p>
+</section>
+<section id="unix">
+<h2>Start on Linux or macOS</h2>
+<p>Unpack the ZIP. Use Python 3.11 or newer. Open a terminal in the folder containing <code>icon_studio.py</code>. The first two commands prepare Studio and install its dependencies. The third opens the editor in your browser.</p>
+<pre>python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python icon_studio.py</pre>
+<p>Next time, run <code>sh "Start Icon Studio.sh"</code> from the unpacked folder. Keep the terminal open while you work. If the browser stays closed, copy the entire link from the terminal, including the part after <code>#</code>. Keep this link private. It opens your current session.</p>
+<p>Save any scenes or queues you want to keep before you quit. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> in the terminal to stop Studio.</p>
+</section>
+<footer><a href="#top">Back to the top ↑</a> &nbsp; · &nbsp; The included README covers formats, limits and command-line options.</footer>
+</article>
+</main>
+</body>
+</html>

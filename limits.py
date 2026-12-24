@@ -1,0 +1,70 @@
+"""Resource budgets shared by the renderer, local server and editor."""
+
+MiB = 1024 * 1024
+
+# Requests and work queues. Progress and stop don't wait behind a render.
+CONNECTIONS = 12
+LARGE_REQUESTS = 2
+STARTUP_SECONDS = 120
+RECONNECT_SECONDS = 20
+EDITORS = 3
+SOCKET_SECONDS = 15
+WORK_WAIT_SECONDS = 2
+SEARCH_BYTES = 64 * 1024
+PICKER_SECONDS = 300
+QUERY_BURST = 24
+QUERIES_PER_SECOND = 12
+QUERY_CHARS = 256
+PREFIX_CHECKS = 5_000_000
+REQUEST_BYTES = 4 * MiB
+RECIPE_BYTES = 16 * MiB
+LOCATION_BYTES = MiB
+JOBS = 500
+MATCHES = JOBS
+ICON_MATCHES = 100
+COLOURS = 256
+COLOUR_BYTES = 64 * 1024
+SWATCHES = 12
+
+# Source discovery and archive indexes, including shadowed resources.
+SOURCES = 256
+SCAN_ENTRIES = 1_000_000
+RESOURCES = 500_000
+TABLES = 4096
+BIF_BANKS = 4096
+BANK_ENTRIES = 1 << 20
+KEY_ENTRIES = 2_000_000
+ARCHIVE_ENTRIES = 1_000_000
+RESOURCE_BYTES = 128 * MiB
+TABLE_BYTES = 12 * MiB
+TABLE_ROWS = 50_000
+TABLE_COLUMNS = 512
+TABLE_CELLS = 1_000_000
+TABLE_LINE = 32_768
+CACHE_TABLES = 8
+CACHE_BYTES = 64 * MiB
+
+# A scene can reference the same material or texture many times.
+PARTS = 32
+# A warning requests informed consent. It cannot relax the hard budgets.
+WARN_MODEL_BYTES = 8 * MiB
+WARN_TRIANGLES = 100_000
+WARN_VERTICES = 300_000
+MEASURED_MODELS = 2048
+MODEL_BYTES = 32 * MiB
+MATERIAL_BYTES = MiB
+NODES = 10_000
+CONTROLLERS = 100_000
+VERTICES = 500_000
+TRIANGLES = 150_000
+TEXTURE_PIXELS = 4096 ** 2
+SCENE_IMAGE_BYTES = 128 * MiB
+REFERENCE_PIXELS = 512 ** 2
+RASTER_BLOCK_PIXELS = 64 * 1024
+RASTER_PIXELS = 128 * MiB
+
+
+def editor_limits():
+    return dict(jobs=JOBS, matches=MATCHES, parts=PARTS, sources=SOURCES,
+                colours=COLOURS, colourBytes=COLOUR_BYTES, swatches=SWATCHES,
+                queryChars=QUERY_CHARS, recipeBytes=RECIPE_BYTES, requestBytes=REQUEST_BYTES)
