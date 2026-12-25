@@ -1,6 +1,6 @@
 # NWN Icon Studio · 0.2.18 preview
 
-A local tool for making inventory artwork from Neverwinter Nights models. Pick source archives and loose files, find models through a 2DA or by resource name, then render, compare and export. The browser provides controls. The renderer runs on the CPU. The editor works offline once setup is complete.
+A local tool for making icon artwork from Neverwinter Nights models. Pick source archives and loose files, find models through a 2DA or by resource name, then render, compare and export. The browser provides controls. The renderer runs on the CPU. The editor works offline once setup is complete.
 
 ## Downloads
 
