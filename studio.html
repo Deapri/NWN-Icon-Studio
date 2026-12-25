@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NWN Icon Studio · 0.2.11</title>
+<title>NWN Icon Studio · 0.2.18</title>
 <style>
 :root{color-scheme:dark;--ground:#101719;--panel:#192225;--line:#344246;--paper:#f2eee4;--mute:#a3b4b6;--gold:#f1c283;--green:#94d7c0;--sun:#ffd79d}
 *{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--paper);font:14px/1.45 system-ui,sans-serif}
@@ -26,17 +26,29 @@ section,.card{background:var(--panel);border:1px solid var(--line);border-radius
 #results{height:215px;overflow:auto;background:#10191c;border:1px solid var(--line);border-radius:6px}
 #results button,.linebtn{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-radius:0;background:transparent;padding:8px 10px;text-align:left;overflow-wrap:anywhere;font:13px ui-monospace,monospace}
 #results button.selected,.linebtn.active{background:#2e4546;color:#bcf6dd}#results button:hover,.linebtn:hover{background:#2a393d}
+#textureName{display:block;overflow-wrap:anywhere;color:var(--green);font:13px/1.5 ui-monospace,monospace}
+#textureQuery{margin-top:5px}
+#textureResults{max-height:210px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:6px;background:#10191c}
+#textureResults [role=option]{padding:7px 10px;cursor:pointer;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace}
+#textureResults [role=option]:hover,#textureResults [aria-selected=true]{background:#2e4546;color:#bcf6dd}
+#textureResults span{display:block;color:var(--mute);font:12px/1.4 system-ui,sans-serif}
+#textureCount{margin:4px 0;font-size:12px;color:var(--green)}
+#textureCount:empty{display:none}
+#missingTexture{color:var(--gold);font-size:13px;overflow-wrap:anywhere}
+#missingTexture:empty{display:none}
+#warning{white-space:pre-line}
 details{min-width:0}summary{cursor:pointer;color:#c8d5d5;font-size:13px}details[open] summary{margin-bottom:10px}
 details label{margin-top:9px}pre{font:12px/1.6 ui-monospace,monospace;color:#afc7c5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:245px;overflow:auto;margin:0}
 #center{display:flex;flex-direction:column;gap:12px;min-width:0;align-self:start;position:sticky;top:8px}
 #stage{isolation:isolate;position:relative;min-height:320px;height:clamp(315px,41vh,510px);display:grid;place-items:center;background:radial-gradient(ellipse at 50% 46%,#374447,#1d282c 60%,#151e21)}
 #stage:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.3;z-index:-1;background:linear-gradient(90deg,transparent 49.8%,#6f86884d 50%,transparent 50.2%),linear-gradient(transparent 49.8%,#6f86884d 50%,transparent 50.2%)}
 #stage.check{background:repeating-conic-gradient(#405054 0 25%,#2e3c41 0 50%) 0 /24px 24px}#stage.light{background:#cebfa7}
-#stage img{height:85%;position:absolute;max-width:92%;object-fit:contain;image-rendering:pixelated}#stage.smooth img{image-rendering:auto}
+#stage img{height:85%;position:absolute;max-width:92%;object-fit:contain;image-rendering:pixelated}#stage img.smooth{image-rendering:auto}
 #stage .tag{position:absolute;left:15px;top:12px;color:#b5c9c7;font-size:10px}#empty{text-align:center;padding:26px;max-width:330px}
 #chiplane{min-height:32px;display:flex;gap:6px;flex-wrap:wrap}#chiplane button{color:#c1e4de;background:#243a3d;border-color:#385456;font:12px ui-monospace,monospace;padding:6px 9px}
 #chiplane .hidden{color:#e8b18d;text-decoration:line-through}
 #comparisons{display:flex;align-items:stretch;justify-content:center;gap:10px;padding:12px;flex-wrap:wrap}
+#comparisons .output-icon{min-width:min-content}#actual{max-width:none}
 #comparisons figcaption{max-width:100%;overflow-wrap:anywhere}
 #originalPart{font:12px ui-monospace,monospace;padding:4px 6px;max-width:100%}
 #originalDetails{flex:1 0 100%;color:var(--mute);font-size:12px}
@@ -61,6 +73,22 @@ dialog .bar{margin-top:7px}.actions{justify-content:flex-end;margin-top:18px}#pi
 #brush{display:block;margin:15px auto;max-width:100%;max-height:55vh;image-rendering:pixelated;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#344345 0 25%,#273337 0 50%) 0 /20px 20px}
 #swatchStrip{display:flex;gap:8px;overflow:auto}#swatchStrip figure{flex:0 0 auto;min-width:82px}
 #colours{font:13px/1.6 ui-monospace,monospace;white-space:pre}
+#paletteLinks{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0 5px}
+#paletteLinks button{flex:1 0 auto;padding:5px 4px;color:var(--gold);font-size:12px}
+#paletteLinks span{color:var(--mute);font-weight:400}
+#paletteDialog{width:min(880px,95vw);padding:clamp(14px,3vw,24px);max-height:92vh}
+#paletteDialog[open]{display:flex;flex-direction:column}
+#paletteDialog h2{margin:0}
+#paletteDialog .title{flex-wrap:nowrap}
+#paletteDialog p{overflow-wrap:anywhere}
+#paletteSource{font:12px/1.5 ui-monospace,monospace;color:var(--green);margin:5px 0}
+#paletteGrid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:9px 6px;overflow:auto;min-height:0;padding:3px;margin:0;list-style:none}
+#paletteGrid li{font:12px/1.3 ui-monospace,monospace;color:var(--paper);text-align:center;user-select:all}
+#paletteGrid i{display:block;height:clamp(20px,3.3vh,32px);margin-bottom:3px;border-radius:4px;box-shadow:inset 0 0 0 1px #ffffff32}
+#paletteGrid li:hover i{outline:2px solid var(--gold)}
+@media(max-height:800px){#paletteGrid{row-gap:6px}#paletteGrid i{height:20px}}
+@media(max-width:730px){#paletteGrid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:360px){#paletteGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #listError{color:#ffbd9e}#listError:empty,#swatchStrip:empty{display:none}
 [hidden]{display:none!important}
 @media(max-width:1000px){main{grid-template-columns:minmax(230px,33%) 1fr}#center{position:static}#tools{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:start}#tools .block{border:0}#summary{display:none}}
@@ -108,7 +136,15 @@ dialog .bar{margin-top:7px}.actions{justify-content:flex-end;margin-top:18px}#pi
 <span class="tag">Appearance</span>
 <label>Robe visibility 2DA<select id="robeTable"></select></label>
 <div class="checks"><label><input type="checkbox" id="ignoreRules">Ignore hide flags</label></div>
-<details><summary>Texture override</summary><label>Use on every mesh<input id="texture" placeholder="e.g. leather.dds"></label></details>
+<details id="texturePanel"><summary>Texture override <span id="textureName"></span></summary>
+<input id="texture" type="hidden">
+<p id="textureHelp">Choose a texture for every mesh. Reset restores the model’s own textures.</p>
+<div class="title"><button id="textureFiles" class="mini">Add loose file…</button><button class="mini" id="textureReset">Reset</button></div>
+<label for="textureQuery">Find texture by name</label>
+<input type="search" id="textureQuery" role="combobox" aria-autocomplete="list" aria-controls="textureResults" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="Name or extension, e.g. .dds">
+<div id="textureCount" role="status"></div>
+<div id="textureResults" role="listbox" aria-label="Matching textures" hidden></div>
+</details>
 <details><summary>Resolved files &amp; conflicts</summary><pre id="trace"></pre></details>
 </div>
 </section>
@@ -117,12 +153,15 @@ dialog .bar{margin-top:7px}.actions{justify-content:flex-end;margin-top:18px}#pi
 <div class="block">
 <div class="title"><span class="tag">Assembly</span><span id="status">Waiting for sources</span></div>
 <div id="chiplane"></div>
+<div id="missingTexture" role="status"></div>
 </div>
 <div id="stage"><span class="tag" id="dimensions">Preview</span><div id="empty"><h2>Choose a model</h2><p>Load a folder or archive, then select a model in the library.</p></div><img id="hero" hidden alt="Rendered model"></div>
-<div class="flex" style="padding:10px 14px"><button class="mini" id="backdrop">Backdrop</button><button class="mini" id="smooth">Smooth preview</button><button class="mini push" id="lock">Lock framing</button></div>
+<div class="flex" style="padding:10px 14px"><button class="mini" id="backdrop">Backdrop</button>
+<label title="Only changes how the large view is magnified. The icon and export stay the same."><input type="checkbox" id="smooth"> Smooth large view</label>
+<button class="mini push" id="lock">Lock framing</button></div>
 <div id="comparisons" hidden>
 <figure><img id="original" alt="Original"><figcaption>Original · <span id="originalName"></span><select id="originalPart" aria-label="Original icon" hidden></select></figcaption></figure>
-<figure><img id="actual" alt="New icon"><figcaption>New · actual size</figcaption></figure>
+<figure class="output-icon"><img id="actual" alt="New icon"><figcaption id="iconStatus">New · actual size</figcaption></figure>
 <div id="originalDetails" hidden></div>
 </div>
 <div class="block"><div id="warning"></div><div class="title"><span class="tag">Output</span><button class="mini" id="pathBtn">Set folder</button></div>
@@ -145,8 +184,15 @@ dialog .bar{margin-top:7px}.actions{justify-content:flex-end;margin-top:18px}#pi
 <details id="listPanel" open><summary>Colour list <span id="listCount"></span></summary>
 <p>One palette number or #RRGGBB per line. For combinations, use six fields in order. <a class="help" href="/manual.html#colours" target="_blank" rel="noopener">Robe example ↗</a></p>
 <label>Single colours apply to<select id="listSlot"><option value="">All armour slots</option></select></label>
-<label>Metal 1, 2 · Cloth 1, 2 · Leather 1, 2<textarea id="colours" rows="4" spellcheck="false" placeholder="50,0,110,200,50,30&#10;80,60,150,20,70,40"></textarea></label>
+<div id="paletteLinks" role="group" aria-label="View numbered colour swatches">
+<button data-material="Metal" aria-haspopup="dialog" aria-controls="paletteDialog" title="Show Metal swatches">Metal <span>1, 2</span></button>
+<button data-material="Cloth" aria-haspopup="dialog" aria-controls="paletteDialog" title="Show Cloth swatches">Cloth <span>1, 2</span></button>
+<button data-material="Leather" aria-haspopup="dialog" aria-controls="paletteDialog" title="Show Leather swatches">Leather <span>1, 2</span></button>
+</div>
+<textarea id="colours" aria-label="Metal 1, 2 · Cloth 1, 2 · Leather 1, 2" rows="4" spellcheck="false" placeholder="50,0,110,120,50,30&#10;80,60,150,20,70,40"></textarea>
 <div class="bar"><button class="mini" id="importList">Import list</button><input id="csv" hidden type="file" accept=".csv,.txt,.tsv"><button class="mini" id="saveList">Save list</button><button class="flat mini" id="emptyList">Clear</button></div>
+<div class="mute">Save lists in <button class="flat help" id="listFolder" title="Choose the output folder for lists and exports">Output folder</button> / colour-lists</div>
+<div class="mute" id="listSaved" role="status" style="overflow-wrap:anywhere"></div>
 <p>Blank fields keep preview colours. Each line adds a flat PNG and TGA on export.</p>
 <div role="alert" id="listError"></div><div id="swatchStrip"></div></details>
 <details><summary>Experimental NUI layers</summary>
@@ -158,6 +204,7 @@ dialog .bar{margin-top:7px}.actions{justify-content:flex-end;margin-top:18px}#pi
 <label>Starting point<select id="preset"><option>Apparel</option><option>Long blade</option><option>Heavy weapon</option><option>Small object</option><option>Custom</option></select></label>
 <div class="grid"><label>View<select id="view"><option>Front</option><option>Blade</option><option>Top</option></select></label>
 <label>Canvas<select id="size"><option>Auto</option><option>64×64</option><option>64×128</option><option>128×128</option><option>128×256</option></select></label></div>
+<div class="title"><small>Screen axes (°)</small><button class="mini" id="resetAngles" title="Return to the selected view and keep all other settings">Reset angles</button></div>
 <div class="tune" id="camera"></div>
 <div class="checks"><label><input type="checkbox" id="match">Match existing framing</label></div>
 <details><summary>Pose &amp; cutouts</summary><div class="tune" id="pose"></div><p>Sleeves use ASCII arm weights. Positive angles bring arms inward.</p>
@@ -173,10 +220,16 @@ dialog .bar{margin-top:7px}.actions{justify-content:flex-end;margin-top:18px}#pi
 </div>
 </section>
 </main>
+<dialog id="paletteDialog" aria-labelledby="paletteTitle" aria-describedby="paletteHint">
+<div class="title"><h2 id="paletteTitle"></h2><form method="dialog"><button autofocus>Close</button></form></div>
+<p id="paletteSource"></p>
+<p id="paletteHint" role="status"></p>
+<ol id="paletteGrid" start="0" tabindex="0" aria-label="Numbered colour samples" hidden></ol>
+</dialog>
 <dialog id="dialog"><div class="title"><h2>Sources &amp; output</h2><button class="flat" id="close">Close</button></div>
 <label>Source locations · highest priority first<textarea rows="6" id="paths" spellcheck="false" placeholder="One absolute file or folder path per line"></textarea></label>
 <div class="bar"><button id="folder">Add folder</button><button id="files">Add files</button></div>
-<p>HAK, ERF, MOD, loose assets and text 2DAs. Add nwn_base.key explicitly as the last file for stock assets. Folders include subfolders. The first match wins. Put loose overrides above their HAK.</p>
+<p>HAK, ERF, MOD, loose assets and text 2DAs. Add nwn_base.key explicitly as the last file for stock assets. Folders include subfolders. The first match wins. Put loose overrides above any archive with the same filename.</p>
 <label>Output folder<div class="bar"><input id="out" placeholder="Choose an existing folder"><button id="choose">Browse</button></div></label>
 <div class="checks"><label><input id="remember" type="checkbox" checked> Remember these paths on this computer</label></div>
 <p>Each export creates a new icon-run folder with a review sheet and a report. Source files stay untouched.</p>
@@ -211,7 +264,44 @@ const launchKey=(()=>{
  return key
 })()
 let limits={},scanning=false,lastScene=null,pendingRecipe=null,sourceOrder=[],queueSources=null,rememberPaths=true
-const $=id=>document.getElementById(id), txt=(id,s)=>$(id).textContent=s
+const $=id=>document.getElementById(id)
+function txt(id,s){
+ const el=$(id)
+ if(el.textContent!==String(s))el.textContent=s
+}
+// Each adjustment rotates the current preview. The three readings alone can't
+// reproduce a pose because turning then tilting differs from tilting then turning.
+const angleKeys=['yaw','pitch','roll']
+class CameraTurns {
+ constructor(c){
+  this.base=angleKeys.map(k=>c[k])
+  this.orbit=c.orbit||null
+ }
+ get angles(){return this.orbit?.angles||this.base}
+ adjust(key,value){
+  const i=angleKeys.indexOf(key)
+  if(this.angles[i]===value)return
+  // Recompute from the start of this dial's motion, never from mouse event
+  // counts. Scrubbing back or pressing Escape restores the exact prior pose.
+  if(this.axis!==key){
+   this.axis=key
+   this.before=this.orbit
+  }
+  const angles=[...(this.before?.angles||this.base)]
+  const degrees=value-angles[i]
+  if(!degrees){this.orbit=this.before;return}
+  angles[i]=value
+  const half=degrees*Math.PI/360, s=Math.sin(half), c=Math.cos(half)
+  // Camera +Y, +X and -Z respectively. Positive Rotate is clockwise.
+  const a=key==='pitch'?s:0, b=key==='yaw'?s:0, d=key==='roll'?-s:0
+  const [x,y,z,w]=this.before?.q||[0,0,0,1]
+  // Pre-multiply the saved orientation by the screen-axis quaternion.
+  const q=[c*x+a*w+b*z-d*y, c*y+b*w+d*x-a*z, c*z+d*w+a*y-b*x, c*w-a*x-b*y-d*z]
+  const norm=Math.hypot(...q)
+  this.orbit={q:q.map(v=>v/norm),angles}
+ }
+}
+let turns
 const controls={camera:[['yaw','Turn',-180,180],['pitch','Tilt',-180,180],['roll','Rotate',-180,180],['width','Width',40,400],['zoom','Zoom',5,300],['x','Across',-100,100],['y','Down',-128,128]],pose:[['sleeves','Sleeves',-45,45],['cutoff','Alpha',1,255]],shading:[['light','Light',-180,180],['exposure','Exposure',10,300],['shine','Highlight',0,240],['ink','Outline',0,150]]}
 const sliders=Object.values(controls).flat().map(r=>r[0])
 for(const [id,rows] of Object.entries(controls))for(const [n,label,min,max] of rows){
@@ -223,7 +313,10 @@ for(const [id,rows] of Object.entries(controls))for(const [n,label,min,max] of r
  $(id).append(line)
  const slider=$(n),field=$('val'+n)
  field.title=label+' · Whole numbers from '+min+' to '+max+' · Esc to cancel'
- let initial,initialPreset
+ const axis={yaw:'Turn about the vertical screen axis',pitch:'Tilt about the horizontal screen axis',roll:'Rotate clockwise or counterclockwise in the image'}[n]
+ if(axis){slider.title=axis;field.title=axis+' · '+field.title}
+ if(n==='zoom')line.querySelector('label').textContent='Zoom %'
+ let initial,initialPreset,initialFit
  function apply(value){
   if(slider.valueAsNumber===Number(value))return
   slider.value=value
@@ -232,6 +325,7 @@ for(const [id,rows] of Object.entries(controls))for(const [n,label,min,max] of r
  field.onfocus=()=>{
   initial=slider.value
   initialPreset=$('preset').value
+  initialFit=fitZoom
   field.select()
  }
  field.oninput=()=>{
@@ -247,13 +341,19 @@ for(const [id,rows] of Object.entries(controls))for(const [n,label,min,max] of r
  field.onblur=()=>{
   apply(field.validity.valid?field.valueAsNumber:initial)
   field.value=slider.value
-  if(slider.value===initial)$('preset').value=initialPreset
+  if(slider.value===initial){
+   $('preset').value=initialPreset
+   if(n==='zoom'&&fitZoom!==initialFit){
+    fitZoom=initialFit
+    schedule(0,true)
+   }
+  }
  }
 }
 const dyes=['Skin','Hair','Metal 1','Metal 2','Cloth 1','Cloth 2','Leather 1','Leather 2','Tattoo 1','Tattoo 2'].map(name=>{
  const e=document.createElement('input');e.type='color';e.title=name;e.setAttribute('aria-label',name);$('dyes').append(e);return e})
 let links={},defaults,version=0,paths=[],output='',jobs=[],models=[],selected='',matches=[],total=0,report=null,frame=null,timer,serial=0,searchID=0,rowsID=0,adding=false,back=0,busy=false
-let flatFile='',painting=null,baseData,paintSignature,listProblem=''
+let flatFile='',painting=null,baseData,paintSignature,listProblem='',savingList=false
 for(let k=2;k<8;k++){
  for(const n of ['convertSlot','listSlot','toolSlot'])option($(n),(n==='convertSlot'?'Assign to ':'')+dyes[k].title,k)
 }
@@ -298,9 +398,30 @@ function button(label,action,cl=''){
 }
 function listen(id,fn){$(id).onclick=()=>Promise.resolve().then(fn).catch(err)}
 function option(el,label,value){const item=new Option(label,value);item.title=value;el.add(item)}
+// Recipes keep a multiplier of the fitted silhouette. The visible dial reads
+// relative to the initial view. Never feed its rounded value back on rotation.
+let fitZoom=100,zoomScale=1
+function displayZoom(scale){
+ zoomScale=scale
+ const dial=$('zoom'),field=$('valzoom')
+ const value=Math.max(1,Math.round(fitZoom*scale))
+ const min=Math.max(1,Math.round(5*scale))
+ const max=Math.max(value,Math.min(300,Math.round(500*scale)))
+ dial.min=field.min=min
+ dial.max=field.max=max
+ if(dial.valueAsNumber!==value)dial.value=value
+ if(document.activeElement!==field&&field.valueAsNumber!==value)field.value=value
+ dial.title=field.title='Zoom relative to the starting view · '+min+' to '+max+'% · Esc to cancel'
+}
 function settings(){
  const c={fixed:frame,iconFile:flatFile,paint:painting,colourList:$('colours').value,links:{...links},dyes:dyes.map(x=>x.value)}
  for(const n of fields)c[n]=$(n).type==='checkbox'?$(n).checked:sliders.includes(n)||n==='samples'?Number($(n).value):$(n).value.trim()
+ c.zoom=fitZoom
+ // Preserve the original view (including older recipes) beneath the new moves.
+ if(turns.orbit){
+  angleKeys.forEach((k,i)=>c[k]=turns.base[i])
+  c.orbit=turns.orbit
+ }
  return c
 }
 function update(){
@@ -308,11 +429,16 @@ function update(){
  for(const n of sliders){
   const slider=$(n),field=$('val'+n)
   field.disabled=slider.disabled
-  if(document.activeElement!==field)field.value=slider.value
+  if(document.activeElement!==field&&field.value!==slider.value)field.value=slider.value
  }
  txt('lock',frame?'Unlock framing':'Lock framing')
 }
+function setAngles(c){
+ turns=new CameraTurns(c)
+ angleKeys.forEach((k,i)=>$(k).value=turns.angles[i])
+}
 function setConfig(c){
+ txt('listSaved','')
  flatFile=c.iconFile||'';painting=c.paint||null;$('flatName').value=flatFile;$('colours').value=c.colourList||''
  if(flatFile)$('flatControls').open=true
  if(c.colourList)$('listPanel').open=true
@@ -320,11 +446,15 @@ function setConfig(c){
    if($(n).type==='checkbox')$(n).checked=c[n]
    else $(n).value=c[n]
  }
+ closeTextures();textureQuery.value=''
  if(c.dyes)dyes.forEach((e,i)=>e.value=c.dyes[i])
+ setAngles(c)
+ fitZoom=c.zoom
+ displayZoom(1)
  frame=c.fixed||null;update()
 }
 function preset(which){
- const c={...defaults,iconFile:flatFile,paint:painting,colourList:$('colours').value,listSlot:$('listSlot').value,convertSlot:$('convertSlot').value,nui:$('nui').checked,robeTable:$('robeTable').value,stem:$('stem').value}
+ const c={...defaults,iconFile:flatFile,texture:$('texture').value,paint:painting,colourList:$('colours').value,listSlot:$('listSlot').value,convertSlot:$('convertSlot').value,nui:$('nui').checked,robeTable:$('robeTable').value,stem:$('stem').value}
  if(which==='Long blade')Object.assign(c,{view:'Blade',roll:42,width:195,ink:32,exposure:132})
  if(which==='Heavy weapon')Object.assign(c,{view:'Blade',roll:42,width:120,ink:55,exposure:118})
  if(which==='Small object')Object.assign(c,{yaw:-25,pitch:12,ink:65,exposure:113})
@@ -341,7 +471,13 @@ function updateChips(){
  }
 }
 function allow(){
+ $('saveList').disabled=busy||scanning||savingList||!$('colours').value.trim()
  $('apply').disabled=$('scan').disabled=busy||scanning
+ $('textureQuery').disabled=!!flatFile||!version||busy||scanning
+ $('textureReset').disabled=!!flatFile||!$('texture').value||busy||scanning
+ $('textureFiles').disabled=busy||scanning
+ txt('textureName',flatFile?'':$('texture').value)
+ txt('textureHelp',flatFile?'Choose a 3D model to override its textures.':'Choose a texture for every mesh. Reset restores the model’s own textures.')
  const fmt=$('format').value
  $('paintBtn').disabled=!report?.canPLT||busy
  $('erasePaint').hidden=!painting
@@ -390,13 +526,15 @@ function showOriginal(r){
    for(const slot of slots){
     const entry=document.createElement('span'),chip=document.createElement('i')
     chip.style.backgroundColor=slot.previewHex
-    entry.title='PLT slot '+slot.slot+' · '+slot.palette+' · '+slot.pixels.toLocaleString()+' pixels · Preview '+slot.previewHex
+    const match=r.dyeRows?.[slot.slot]
+    const reference=match?'NWN row '+match.row+(match.exact?' (preview midtone)':' (closest preview match)'):'NWN palette unavailable'
+    entry.title=slot.name+' · '+reference+' · '+slot.palette+' · '+slot.pixels.toLocaleString()+' pixels'
     entry.append(chip,slot.name);line.append(entry)
    }
    detail.append(line)
   }
   const note=document.createElement('div')
-  note.textContent=icon.slots.length?'Preview colours only. The item supplies the dye values.':'No visible PLT pixels.'
+  note.textContent=icon.slots.length?'Hover for NWN preview rows. The item supplies the actual dyes.':'No visible PLT pixels.'
   detail.append(note)
  }
  picker.onchange=display
@@ -427,30 +565,87 @@ function restoreScene(){
  for(const el of $('results').children)el.classList.toggle('selected',models.includes(el.dataset.n))
  schedule(0)
 }
-function schedule(delay=220){
- clearTimeout(timer);report=null;update();updateChips();allow()
+const ICON_IDLE_MS=1000
+let modelTimer=null,modelSeries=0,nextModelAt=0,shownPose=0
+function discardWaiting(action){
+ const active=reads.get(action)
+ if(active?.next){active.next.resolve(null);active.next=null}
+}
+function endMotion(){
+ modelSeries++
+ clearTimeout(modelTimer);modelTimer=null
+ discardWaiting('model')
+}
+function liveModel(){
+ if(modelTimer!==null)return
+ const series=modelSeries
+ modelTimer=setTimeout(async()=>{
+  modelTimer=null
+  nextModelAt=performance.now()+125
+  try{
+   const pose=serial
+   const r=await latest('model',job())
+   if(series!==modelSeries||!r?.model)return
+   $('hero').src=r.model;$('hero').hidden=false
+   shownPose=pose
+   displayZoom(r.zoomScale)
+  }catch{
+   // The settled preview handles diagnostics and any model approval dialog.
+  }
+ },Math.max(0,nextModelAt-performance.now()))
+}
+function showPreviewImages(r){
+ // A flat icon is its own preview. A model keeps the last live frame unless
+ // the server supplied a fresh one for a new scene or a missed final pose.
+ $('actual').src=r.image
+ if(!models.length)$('hero').src=r.image
+ else if(r.model)$('hero').src=r.model
+ $('hero').hidden=false
+}
+function schedule(delay=220,motion=false){
+ clearTimeout(timer);discardWaiting('preview')
+ report=null;update();allow()
  const ticket=++serial
- $('hero').hidden=true;$('comparisons').hidden=true;$('empty').hidden=false
- txt('trace','');txt('warning','');txt('target','');txt('dimensions','Preview')
- $('swatchStrip').replaceChildren();txt('slotsUsed','');txt('listCount','');txt('listError','');listProblem=''
- if(!models.length&&!flatFile){adding=false;txt('add','Add part');txt('status','Select a model');$('stem').placeholder='Automatic';return}
- txt('status','Rendering…');$('empty').hidden=true
+ if(motion&&models.length){
+  // Keep the entire icon sheet mounted while the model moves. Do not clear
+  // swatches, original selection, metadata or diagnostics on slider events.
+  txt('iconStatus','New · pending')
+  txt('status','Adjusting model…')
+  liveModel()
+  delay=ICON_IDLE_MS
+ }else{
+  endMotion()
+  updateChips()
+  $('hero').hidden=true;$('comparisons').hidden=true;$('empty').hidden=false
+  txt('trace','');txt('warning','');txt('missingTexture','');txt('target','');txt('dimensions','Preview')
+  $('swatchStrip').replaceChildren();txt('slotsUsed','');txt('listCount','');txt('listError','');listProblem=''
+  if(!models.length&&!flatFile){adding=false;txt('add','Add part');txt('status','Select a model');$('stem').placeholder='Automatic';return}
+  txt('status','Rendering…');$('empty').hidden=true
+ }
  timer=setTimeout(async()=>{
+   endMotion()
    try{
     const request=job()
-    let r=await latest('preview',request)
+    const preview={...request,includeModel:models.length>0&&shownPose!==ticket}
+    let r=await latest('preview',preview)
     if(!r||ticket!==serial)return
     while(r.review){
       const accepted=await askLarge(r,false)
       if(ticket!==serial)return
       if(!accepted){restoreScene();return}
-      r=await latest('preview',{...request,decision:r.review})
+      r=await latest('preview',{...preview,decision:r.review})
       if(!r||ticket!==serial)return
     }
     lastScene={...request,preset:$('preset').value}
     err('');report=r.report;baseData=r.base;paintSignature=r.signature;listProblem=r.problem
-    txt('slotsUsed',report.channels.join(' · ')||(report.dyeable?'No armour slots':'Choose a channel to make a PLT.'))
-    txt('listError',r.problem);txt('listCount',r.samples.length&&!r.problem?' · '+r.samples.length:'')
+    if(paletteDialog.open&&!paletteGrid.hidden)paletteHint(paletteDialog.dataset.material)
+    if(frame?.length===3)frame=report.frame
+    displayZoom(report.zoomScale??1)
+    $('swatchStrip').replaceChildren()
+    txt('iconStatus','New · actual size · '+r.previewFormat)
+    const missing=report.missingTextures
+    txt('slotsUsed',missing.length?'White fallback · no dye slots':report.channels.join(' · ')||(report.dyeable?'No armour slots':'Choose a channel to make a PLT.'))
+    txt('listError',missing.length?'':r.problem);txt('listCount',r.samples.length&&!r.problem?' · '+r.samples.length:'')
     if(!r.problem)for(const item of r.samples.filter(v=>v.image)){
      const el=document.createElement('figure'),img=new Image(),cap=document.createElement('figcaption')
      img.src=item.image;img.alt=item.name;cap.textContent='Line '+item.line
@@ -458,22 +653,25 @@ function schedule(delay=220){
      el.append(img,cap);$('swatchStrip').append(el)
     }
     if(r.samples.length>limits.swatches&&!r.problem)$('swatchStrip').append('First '+limits.swatches+' shown')
-    $('hero').src=$('actual').src=r.image;$('hero').hidden=false
-    showOriginal(r)
+    showPreviewImages(r)
+    if(!motion||$('comparisons').hidden)showOriginal(r)
     $('comparisons').hidden=false
-    txt('dimensions',report.size.join(' × ')+' · '+(report.dyeable?'Dyeable':'RGBA'))
+    txt('dimensions','Icon · '+report.size.join(' × ')+' · '+(report.dyeable?'Dyeable':'RGBA'))
     txt('status',flatFile?'Icon artwork':report.triangles.toLocaleString()+(report.triangles===1?' triangle':' triangles'))
     $('stem').placeholder=report.name
     const notes=report.notes.slice()
+    txt('missingTexture',missing.length?'Missing '+(missing.length===1?'texture':'textures')+' · '+missing.slice(0,3).join(', ')+(missing.length>3?' and '+(missing.length-3)+' more':'')+' · Using opaque white':'')
     if(report.hidden.length)notes.push('Hidden by robe: '+report.hidden.join(', '))
-    if(settings().format==='PLT'&&!report.canPLT)notes.push('PLT needs dyeable artwork at 32×32, 64×64, 64×96 or 64×128.')
+    if(missing.length&&r.problem)notes.push(r.problem)
+    else if(settings().format==='PLT'&&!report.canPLT)notes.push('PLT needs dyeable artwork at 32×32, 64×64, 64×96 or 64×128.')
     if(settings().format==='DDS'&&report.size.join('x')!=='64x64')notes.push('BioWare DDS requires 64 × 64.')
     if(report.clipped)notes.push('Off canvas. Reduce zoom or adjust placement to export.')
-    txt('warning',notes.join('  '))
+    txt('warning',notes.join('\n'))
     txt('target',output?'Output name · '+report.name:'Select a destination before exporting.')
     txt('trace',Object.entries(report.inputs).map(([name,r])=>name+r.alternatives.map(a=>'\n  also in '+a).join('')).join('\n\n'))
-    updateChips();allow()
-   }catch(e){if(ticket===serial){txt('status','Check input');txt('warning',e.message);allow()}}
+    if(!motion)updateChips()
+    allow()
+   }catch(e){if(ticket===serial){if(!motion)$('hero').hidden=true;txt('iconStatus','New · previous');txt('status','Check input');txt('warning',e.message);allow()}}
  },delay)
 }
 function mapping(){
@@ -616,6 +814,9 @@ async function scan(list,out,remember){
  }finally{scanning=false;allow()}
 }
 async function useLibrary(result){
+ txt('listSaved','')
+ endMotion()
+ closeTextures();textureQuery.value=''
  searchID++;rowsID++;serial++;clearTimeout(timer);clearTimeout(mappingTimer);clearTimeout(searchTimer);clearTimeout(iconTimer)
  report=null;allow()
  version=result.version;paths=result.paths;output=result.output;sourceOrder=result.sourceOrder;lastScene=null;err('')
@@ -683,7 +884,10 @@ async function exportJobs(todo){
      r=await api('export',{...request,decision:r.review})
    }
    const failed=r.results.filter(x=>x.error)
-   txt('done',(r.cancelled?'Stopped · ':'')+(r.results.length-failed.length)+' of '+todo.length+' exported · '+r.results.reduce((a,b)=>a+(b.colours||0),0)+' colour variants\n'+r.path+(failed.length?'\n'+failed.slice(0,5).map(x=>x.models.join(' + ')+' · '+x.category+' — '+x.error).join('\n'):''))
+   const lines=[(r.cancelled?'Stopped · ':'')+(r.results.length-failed.length)+' of '+todo.length+' exported · '+r.results.reduce((a,b)=>a+(b.colours||0),0)+' colour variants',r.path]
+   if(r.whiteFallbacks)lines.push('Opaque white used for missing textures in '+r.whiteFallbacks+' export'+(r.whiteFallbacks===1?'':'s')+'. See report.json for details.')
+   for(const x of failed.slice(0,5))lines.push(x.models.join(' + ')+' · '+x.category+' — '+x.error)
+   txt('done',lines.join('\n'))
  }catch(e){txt('done','');err(e)}finally{clearInterval(poll);busy=false;$('stop').hidden=true;allow()}
 }
 async function save(all=false){
@@ -742,19 +946,94 @@ listen('set',async()=>{
  painting=null;const r=await api('set',{model:selected});models=r.found;links=links[selected]?{[selected]:links[selected]}:{};schedule(0)
  if(r.missing.length)txt('error','No matching model: '+r.missing.join(', '))
 })
-listen('backdrop',()=>{back=(back+1)%3;$('stage').className=['','check','light'][back]+($('stage').classList.contains('smooth')?' smooth':'')})
-listen('smooth',()=>txt('smooth',$('stage').classList.toggle('smooth')?'Pixel preview':'Smooth preview'))
+listen('backdrop',()=>{back=(back+1)%3;$('stage').className=['','check','light'][back]})
+$('smooth').onchange=()=>$('hero').classList.toggle('smooth',$('smooth').checked)
 listen('lock',()=>{frame=frame?null:report?.frame;schedule(0)})
 listen('neutral',()=>{dyes.forEach(e=>e.value='#afafaf');schedule()})
 listen('restore',()=>{dyes.forEach((e,i)=>e.value=defaults.dyes[i]);schedule()})
 listen('reset',()=>preset($('preset').value==='Custom'?'Apparel':$('preset').value))
+listen('resetAngles',()=>{setAngles(defaults);$('preset').value='Custom';schedule(0,true)})
 $('preset').onchange=()=>preset($('preset').value)
 for(const e of [...fields.map($),...dyes])e.oninput=()=>{
+ if(angleKeys.includes(e.id))turns.adjust(e.id,e.valueAsNumber)
+ if(e.id==='zoom')fitZoom=Math.max(5,Math.min(500,e.valueAsNumber/zoomScale))
  if(sliders.includes(e.id)||['view','style','size'].includes(e.id))$('preset').value='Custom'
  if(e.id==='size')frame=null
- schedule()
+ schedule(220,sliders.includes(e.id))
 }
 function discardOK(){return !painting||confirm('Leave this painting? Save the scene first to keep a copy.')}
+// The filter is a draft. Only the chosen filename belongs to the scene.
+const textureQuery=$('textureQuery'),textureResults=$('textureResults')
+let textureTimer,textureTicket=0,textureIndex=-1
+function closeTextures(){
+ clearTimeout(textureTimer);textureTicket++;textureIndex=-1
+ textureQuery.removeAttribute('aria-activedescendant')
+ textureQuery.setAttribute('aria-expanded','false')
+ textureResults.hidden=true;textureResults.replaceChildren()
+ txt('textureCount','')
+}
+function applyTexture(name){
+ closeTextures()
+ textureQuery.value=''
+ if(name===$('texture').value)return
+ $('texture').value=name
+ schedule(0)
+}
+function findTextures(delay=0,confirmName=false){
+ closeTextures()
+ if(textureQuery.disabled)return
+ const ticket=textureTicket,query=textureQuery.value.trim()
+ txt('textureCount','Searching…')
+ textureTimer=setTimeout(async()=>{
+  try{
+   const r=await latest('textures',{query})
+   if(!r||ticket!==textureTicket)return
+   const n=r.matches.length
+   txt('textureCount',!n?'No matches in the scanned sources.':r.more?'First '+n+' matches · refine the name':n+(n===1?' match':' matches'))
+   if(!n)return
+   if(confirmName&&(n===1||r.matches[0].name===query.toLowerCase())){applyTexture(r.matches[0].name);return}
+   for(const [i,m] of r.matches.entries()){
+    const item=document.createElement('div'),source=document.createElement('span')
+    item.id='textureOption'+i;item.setAttribute('role','option')
+    item.dataset.name=m.name
+    source.textContent=m.source+(m.copies>1?' · '+m.copies+' copies':'')
+    item.append(m.name,source)
+    item.onclick=()=>applyTexture(m.name)
+    textureResults.append(item)
+   }
+   textureResults.hidden=false;textureResults.scrollTop=0
+   textureQuery.setAttribute('aria-expanded','true')
+  }catch(e){if(ticket===textureTicket)txt('textureCount',e.message)}
+ },delay)
+}
+textureQuery.onfocus=()=>findTextures()
+textureQuery.onclick=()=>{if(textureResults.hidden&&!$('textureCount').textContent)findTextures()}
+textureQuery.oninput=()=>findTextures(180)
+textureQuery.onblur=closeTextures
+textureResults.onmousedown=e=>e.preventDefault()
+textureQuery.onkeydown=e=>{
+ if(e.isComposing)return
+ if(e.key==='Escape'){e.preventDefault();closeTextures();textureQuery.value='';return}
+ const items=textureResults.children
+ if(e.key==='Enter'){
+  e.preventDefault()
+  if(textureIndex>=0)applyTexture(items[textureIndex].dataset.name)
+  else if(items.length===1)applyTexture(items[0].dataset.name)
+  else if(textureQuery.value.trim())findTextures(0,true)
+  return
+ }
+ if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return
+ e.preventDefault()
+ if(!items.length){findTextures();return}
+ items[textureIndex]?.removeAttribute('aria-selected')
+ textureIndex=e.key==='ArrowDown'?Math.min(items.length-1,textureIndex+1):textureIndex<0?items.length-1:Math.max(0,textureIndex-1)
+ const item=items[textureIndex]
+ item.setAttribute('aria-selected','true')
+ textureQuery.setAttribute('aria-activedescendant',item.id)
+ item.scrollIntoView({block:'nearest'})
+}
+listen('textureReset',()=>applyTexture(''))
+listen('textureFiles',async()=>{dialog();await pick('files')})
 let iconTimer
 $('flatName').oninput=()=>{
  clearTimeout(iconTimer)
@@ -778,21 +1057,68 @@ listen('flatLoad',()=>{
  schedule(0)
 })
 listen('erasePaint',()=>{if(confirm('Restore the original dye assignments?')){painting=null;schedule(0)}})
-$('colours').oninput=()=>schedule(350)
-listen('emptyList',()=>{$('colours').value='';schedule(0)})
+const paletteDialog=$('paletteDialog'),paletteGrid=$('paletteGrid')
+let paletteTicket=0
+function paletteHint(material){
+ const slots=report?.channels.filter(name=>name.startsWith(material+' '))
+ const usage=!slots?'Use these numbers for either '+material+' slot.':
+  slots.length?'This icon uses '+slots.join(' and ')+'.':'This icon has no visible '+material+' slots.'
+ txt('paletteHint',usage+' Each number is a palette row. Shading varies across the icon.')
+}
+async function showPalette(material){
+ const ticket=++paletteTicket
+ paletteDialog.dataset.material=material
+ txt('paletteTitle',material+' swatches')
+ txt('paletteSource','')
+ txt('paletteHint',version?'Loading palette…':'Choose your sources and click Apply & scan to see the available colours.')
+ paletteGrid.hidden=true
+ paletteGrid.replaceChildren()
+ paletteDialog.showModal()
+ if(!version)return
+ try{
+  const r=await latest('palette',{material})
+  if(ticket!==paletteTicket||!paletteDialog.open||!r)return
+  txt('paletteSource',r.source+' · 0–'+(r.swatches.length-1))
+  paletteHint(material)
+  const items=document.createDocumentFragment()
+  r.swatches.forEach(([dark,mid,light],index)=>{
+   const item=document.createElement('li'),sample=document.createElement('i')
+   sample.style.background='linear-gradient(110deg,'+dark+', '+mid+' 48% 64%, '+light+')'
+   item.title=material+' · NWN row '+index
+   item.setAttribute('aria-label',item.title)
+   item.append(sample,String(index))
+   items.append(item)
+  })
+  paletteGrid.append(items)
+  paletteGrid.hidden=false
+  paletteGrid.scrollTop=0
+ }catch(e){
+  if(ticket===paletteTicket)txt('paletteHint',e.message)
+ }
+}
+for(const b of $('paletteLinks').children)b.onclick=()=>showPalette(b.dataset.material)
+$('colours').oninput=()=>{txt('listSaved','');schedule(350)}
+listen('emptyList',()=>{$('colours').value='';txt('listSaved','');schedule(0)})
+listen('listFolder',dialog)
 listen('importList',()=>$('csv').click())
 $('csv').onchange=async()=>{
  try{
   const f=$('csv').files[0]
   if(!f)return
   if(f.size>limits.colourBytes)throw Error('Choose up to '+limits.colours+' lines in '+limits.colourBytes/1024+' KiB.')
-  $('colours').value=await f.text();schedule(0)
+  $('colours').value=await f.text();txt('listSaved','');schedule(0)
  }catch(e){err(e)}finally{$('csv').value=''}
 }
-listen('saveList',()=>{
- const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([$('colours').value],{type:'text/plain'}))
- a.download='icon-colours.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+listen('saveList',async()=>{
+ if(!version||!output){dialog();txt('pickError','Choose an output folder, click Apply & scan, then Save list again.');return}
+ if(savingList)return
+ const colourList=$('colours').value,scanVersion=version
+ savingList=true;allow();txt('listSaved','')
+ try{
+  const r=await api('save-list',{output,colourList})
+  if(scanVersion===version&&colourList===$('colours').value)txt('listSaved','Saved in Output folder / '+r.path)
+ }catch(e){txt('listSaved','Could not save list. '+e.message)}
+ finally{savingList=false;allow()}
 })
 listen('paintBtn',()=>{
  const [w,h]=report.size,signature=paintSignature
@@ -931,7 +1257,7 @@ async function trackDesktopTab(signal){
 async function init(){
  const r=await api('init')
  limits=r.limits
- for(const id of ['filter','pattern','flatName'])$(id).maxLength=limits.queryChars
+ for(const id of ['filter','pattern','flatName','textureQuery'])$(id).maxLength=limits.queryChars
  $('colours').maxLength=limits.colourBytes
  if(r.desktop){
   let connection=new AbortController()

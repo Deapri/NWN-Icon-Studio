@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 from itertools import islice
 import limits as L
-from icon_dyes import variants
+from icon_dyes import colour_list,original_dye_rows,palette_swatches,variants
 import json
 import os
 from pathlib import Path
@@ -18,7 +18,8 @@ import time
 import webbrowser
 
 from resources import Library
-from studio import DEFAULTS, Scene, run, WEAPON, large_scenes, portable_jobs, diagnostic
+from painter import render,zoom_scale
+from studio import DEFAULTS, Scene, run, WEAPON, large_scenes, portable_jobs, diagnostic, preview_icon
 
 HERE=Path(__file__).resolve().parent
 PAGES={'/':'studio.html','/manual.html':'manual.html'}
@@ -77,6 +78,27 @@ def save_locations(path,paths,output,remember):
         tmp.replace(path)
     finally:
         tmp.unlink(missing_ok=True)
+
+
+def save_colour_list(output,text):
+    """Save the editable list under the applied output, keeping earlier saves."""
+    if not isinstance(text,str) or not colour_list(text):
+        raise ValueError('Enter at least one colour before saving.')
+    folder=output/'colour-lists'
+    if folder.resolve()!=folder or folder.is_symlink():
+        raise ValueError('Use a regular colour-lists folder inside the output folder.')
+    folder.mkdir(exist_ok=True)
+    stamp=time.strftime('%Y%m%d-%H%M%S')
+    for i in range(100):
+        suffix=f'-{i+1}' if i else ''
+        path=folder/f'icon-colours-{stamp}{suffix}.csv'
+        try:
+            with path.open('x',encoding='utf8',newline='') as stream:
+                stream.write(text)
+        except FileExistsError:
+            continue
+        return path.relative_to(output).as_posix()
+    raise ValueError('Could not choose a new list name. Try again in a moment.')
 
 
 def uri(im):
@@ -280,6 +302,8 @@ class Workspace:
             lib=self.lib
             if lib is None or self.version!=d.get('version'):
                 raise ValueError('Sources changed. Scan them again.')
+            if action=='palette':
+                return palette_swatches(lib,d.get('material'))
             if action in ('find','icons','range'):
                 lib.check_mapping(d.get('query',''),d.get('filter',''))
             if action=='rows':
@@ -350,17 +374,35 @@ class Workspace:
                 wanted=[m[1]+'_'+k+'_'+m[3] for k in 'bmt']
                 return dict(found=[n for n in wanted if n in lib.names],missing=[n for n in wanted if n not in lib.names])
             if action=='icons':
-                query=d['query'].strip().lower()
-                return list(islice((key for key in lib.files if key.endswith(('.dds','.tga','.png','.plt')) and
-                        (query in key if query else key.startswith('i'))),L.ICON_MATCHES))
+                query=d['query'].strip()
+                names=lib.texture_matches(query) if query else (n for n in lib.textures if n.startswith('i'))
+                return list(islice(names,L.ICON_MATCHES))
+            if action=='textures':
+                names=list(islice(lib.texture_matches(d['query']),L.ICON_MATCHES+1))
+                matches=[]
+                for name in names[:L.ICON_MATCHES]:
+                    copies=lib.files[name]
+                    active=copies[0]
+                    source=active.origin.removesuffix(' · '+name)
+                    if not active.offset:
+                        source+=' · Loose file'
+                    matches.append(dict(name=name,source=source,copies=len(copies)))
+                return dict(matches=matches,more=len(names)>L.ICON_MATCHES)
             if action=='recipe':
                 return dict(sourceOrder=lib.source_order,jobs=portable_jobs(lib,d['jobs'],d.get('sourceOrder')))
-            if action=='preview':
+            if action in ('model','preview'):
                 job=portable_jobs(lib,[d])[0]
                 warning=self.review([job],d.get('decision'))
                 if warning:
                     return warning
                 scene=Scene(lib,job['models'],job['settings'])
+                view=None
+                if action=='model' or (scene.flat is None and d.get('includeModel')):
+                    if scene.flat is not None:
+                        raise ValueError('Choose a 3D model for the live view.')
+                    view=render(scene.meshes,scene.cfg,scene.size,model_view=True)
+                    if action=='model':
+                        return dict(model=uri(view.image),zoomScale=zoom_scale(scene.meshes,scene.cfg,scene.size,view.frame))
                 art=scene.paint()
                 icons=[]
                 for _,original in scene.originals():
@@ -368,18 +410,27 @@ class Workspace:
                     thumb.thumbnail((256,256))
                     icons.append(uri(thumb))
                 samples=[]
-                problem=''
-                try:
-                    for info,img in variants(scene,art,preview=L.SWATCHES):
-                        samples.append(dict(info,image=uri(img)))
-                except ValueError as exc:
-                    problem=str(exc)
+                problem=scene.missing_dye_problem()
+                if not problem:
+                    try:
+                        for info,img in variants(scene,art,preview=L.SWATCHES):
+                            samples.append(dict(info,image=uri(img)))
+                    except ValueError as exc:
+                        problem=str(exc)
                 report=scene.report(art)
+                if scene.flat is None:
+                    report['zoomScale']=zoom_scale(scene.meshes,scene.cfg,scene.size,art.frame)
                 raw=base64.b64encode(scene.base_pixels.tobytes()).decode('ascii') if report['canPLT'] else None
-                return dict(image=uri(art.image),original=icons[0] if icons else None,otherOriginals=icons[1:],report=report,samples=samples,problem=problem,base=raw,signature=scene.signature)
-            if action=='export':
+                icon,fmt=preview_icon(art,scene.cfg['format'])
+                return dict(model=uri(view.image) if view else None,image=uri(icon),previewFormat=fmt,
+                            dyeRows=original_dye_rows(scene,report['originals']),
+                            original=icons[0] if icons else None,otherOriginals=icons[1:],
+                            report=report,samples=samples,problem=problem,base=raw,signature=scene.signature)
+            if action in ('export','save-list'):
                 if not self.output or not d.get('output','').strip() or Path(d['output']).expanduser().resolve()!=self.output:
-                    raise ValueError('Select the output folder in Sources and apply it before exporting.')
+                    raise ValueError('Choose an output folder in Sources & output and click Apply & scan.')
+                if action=='save-list':
+                    return dict(path=save_colour_list(self.output,d.get('colourList')))
                 self.stop.clear()
                 try:
                     jobs=portable_jobs(lib,d['jobs'],d.get('sourceOrder'))
@@ -473,11 +524,11 @@ def serve(initial,port,launch,launcher=False):
                     return self.write(json.dumps({'error':str(exc)}).encode(),429)
             if session and self.path=='/session':
                 return self.track_editor()
-            exporting=session is not None and self.path=='/export'
+            exporting=session is not None and self.path in ('/export','/save-list')
             if exporting and not session.enter(editor=False):
                 return self.send_error(503)
             try:
-                if self.path in ('/scan','/preview','/export','/recipe'):
+                if self.path in ('/scan','/model','/preview','/export','/recipe','/save-list'):
                     if not large_requests.acquire(blocking=False):
                         return self.write(b'{"error":"Studio is busy. Retry after the current operation."}',429)
                     try:
@@ -522,6 +573,7 @@ def serve(initial,port,launch,launcher=False):
                 if self.path=='/export' and 'results' in result:
                     result['path']=Path(result['path']).name
                     # Full input lists and settings already live in report.json.
+                    result['whiteFallbacks']=sum(bool(r.get('missingTextures')) for r in result['results'])
                     result['results']=[{k:r[k] for k in ('models','colours','category','error') if k in r}
                                        for r in result['results']]
                 payload=json.dumps(result,allow_nan=False).encode()
@@ -605,6 +657,9 @@ def main():
         except (ValueError,OSError) as exc:
             p.error(diagnostic(exc))
         print(result['path'])
+        for item in result['results']:
+            if item.get('missingTextures'):
+                print(item['folder']+' · Missing textures rendered in opaque white · '+', '.join(item['missingTextures']),file=sys.stderr)
         errors=[x['error'] for x in result['results'] if 'error' in x]
         for msg in errors:
             print(msg,file=sys.stderr)

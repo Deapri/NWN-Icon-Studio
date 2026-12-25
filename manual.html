@@ -74,7 +74,7 @@ footer{margin-top:32px;font-size:14px;color:var(--muted)}
 <body id="top">
 <header><div>
 <svg width="33" height="33" viewBox="0 0 40 40" fill="none" stroke="#edbf82" stroke-width="1.6" aria-hidden="true"><path d="M20 2 37 12v16L20 38 3 28V12Z M3 12l17 10 17-10 M20 22v16 M12 7l17 10v10 M28 7 11 17v10"/><path d="M20 9 26 13 20 17 14 13Z" fill="#edbf82"/></svg>
-NWN Icon Studio <small>Quick guide · 0.2.11</small>
+NWN Icon Studio <small>Quick guide · 0.2.18</small>
 </div></header>
 <main>
 <nav aria-label="Guide sections">
@@ -88,6 +88,7 @@ NWN Icon Studio <small>Quick guide · 0.2.11</small>
 <a href="#help">Fix a problem</a>
 <a href="#setup">Set up Studio</a>
 <a href="#install">Start on Windows</a>
+<a href="#unix">Start on Linux</a>
 <p>Keep this guide beside Studio while you work. You can also print it with your browser’s Print command.</p>
 </nav>
 <article>
@@ -100,7 +101,7 @@ NWN Icon Studio <small>Quick guide · 0.2.11</small>
 <li><strong>Choose the game files.</strong> Open <strong>Sources &amp; output</strong> and click <strong>Add files</strong>. In the NWN:EE installation folder, open <code>data</code> and select <code>nwn_base.key</code>. For this exercise use just that file. Leave the <code>.bif</code> files beside it.</li>
 <li><strong>Choose where to save.</strong> Click <strong>Browse</strong> beside <strong>Output folder</strong>. Choose an existing folder outside the game, then click <strong>Apply &amp; scan</strong>.</li>
 <li><strong>Find the robe.</strong> In <strong>Library</strong>, set <strong>Source 2DA</strong> to <strong>All models</strong>. Type <code>pfh0_robe006</code> in <strong>Find model</strong> and click the matching name. The character after the <code>h</code> is a zero.</li>
-<li><strong>Compare the icons.</strong> Below the large preview, find <strong>Original</strong> (<code>ipf_robe006.plt</code>) and <strong>New · actual size</strong>. The new icon is 64 × 128 pixels. Check the sleeves and hem against both backgrounds with <strong>Backdrop</strong>.</li>
+<li><strong>Compare the icons.</strong> Use the large view to inspect the model’s sleeves and hem. After you move a slider, pause for one second. Below the model, compare <strong>Original</strong> (<code>ipf_robe006.plt</code>) with <strong>New · actual size</strong>. That 64 × 128 image shows the finished icon. Use <strong>Backdrop</strong> to check the edges on light and dark backgrounds.</li>
 <li><strong>Export your first icon.</strong> Under <strong>Output</strong>, choose <strong>PNG</strong> and leave <strong>Output name</strong> blank. Click <strong>Export scene</strong>.</li>
 </ol>
 <aside><strong>Find your PNG.</strong> Open the new <code>icon-run-…</code> folder in your chosen destination, then open <code>001</code>. Look for <code>ipf_robe006.png</code>. Each export gets a new folder. The original robe and inventory icon stay in the game files.</aside>
@@ -114,6 +115,7 @@ NWN Icon Studio <small>Quick guide · 0.2.11</small>
 <ol>
 <li>Find <strong>Icon dyes</strong> at the top right. In a narrow window, scroll down past the queue. Look for <strong>Cloth 2</strong> in the line under <strong>Fixed-colour art</strong>. Leave <strong>Keep original colours</strong> selected for this robe.</li>
 <li>Open <strong>Colour list</strong> if it’s folded up. Change <strong>Single colours apply to</strong> from <strong>All armour slots</strong> to <strong>Cloth&nbsp;2</strong>. This keeps the other fabrics and leather at their preview colours.</li>
+<li>Click <strong>Cloth</strong> above the entry box. Find 96 under the wine-red swatch. The chart shows the palette from your highest-priority source, so custom palettes may look different. Click <strong>Close</strong> or press <kbd>Esc</kbd> to return. <strong>Metal</strong> and <strong>Leather</strong> have their own charts.</li>
 <li>Click the large box immediately <strong>above Import list</strong>. Faint grey numbers are a hint and disappear as you type. If you already have a list you want to keep, use <strong>Save list</strong> before replacing it.</li>
 </ol>
 <figure class="example">
@@ -147,12 +149,12 @@ Metal 1, 2 · Cloth 1, 2 · Leather 1, 2
 <section id="save" class="newpage">
 <div class="eyebrow">Files &nbsp; / &nbsp; Quick reference</div>
 <h2>Which button do I use?</h2>
-<p>A scene is the item on screen and the settings you chose for it. <strong>Export</strong> creates image files in your output folder. <strong>Save</strong> downloads a scene, queue or colour list through your browser. You can export without saving first.</p>
+<p>A scene is the item on screen and the settings you chose for it. <strong>Export</strong> creates image files in your output folder. Your browser downloads scenes and queues. Studio saves colour lists to a folder called <code>colour-lists</code> inside your output folder. You can export without saving first.</p>
 <table>
 <thead><tr><th scope="col">Button</th><th scope="col">When to use it</th></tr></thead>
 <tbody>
 <tr><th scope="row">Export scene</th><td>Make the icon on screen and any colour variations listed for it.</td></tr>
-<tr><th scope="row">Save list</th><td>Reuse the lines you typed. Open the CSV with <strong>Import list</strong> and pick the target slot again.</td></tr>
+<tr><th scope="row">Save list</th><td>Each save creates a new CSV and displays its name. Click <strong>Output folder</strong> under the list to change where Studio saves both lists and exports. Open the CSV with <strong>Import list</strong> and pick the target slot again.</td></tr>
 <tr><th scope="row">Save scene</th><td>Save the current model, framing, dye slots, painting and colour list. Keep the source files available.</td></tr>
 <tr><th scope="row">Add to queue</th><td>Keep a copy of this scene while you work on another. Queue up to 500 jobs. Use smaller batches if Studio says the request is too large.</td></tr>
 <tr><th scope="row">Save queue</th><td>Save all the jobs in your queue together in one file.</td></tr>
@@ -172,6 +174,13 @@ Metal 1, 2 · Cloth 1, 2 · Leather 1, 2
 <section id="parts" class="newpage">
 <div class="eyebrow">Working with parts</div>
 <h2>Combine pieces in one icon</h2>
+<h3>Turn the item in the preview</h3>
+<p>Use the large view to position the model. <strong>Smooth large view</strong> only changes how the browser enlarges that view. While you move a slider, <strong>New · pending</strong> means the small icon and colour samples still show the last finished pose. Pause for one second to update them.</p>
+<p>Check the small icon under <strong>New · actual size</strong>. The label tells you which format you’re seeing. PNG shows the finished render. DDS shows the result after compression. PLT uses your preview colours. If the canvas or artwork cannot use the chosen format, Studio shows PNG and explains what to change above <strong>Output</strong>.</p>
+<p><strong>Zoom %</strong> shows the scale compared with the starting view. Turn a robe sideways and Studio reduces the scale to fit the narrow canvas. To keep the scale steady, click <strong>Lock framing</strong> before turning. If the edges get cut off, unlock the frame and lower Zoom.</p>
+<p>Try rotating a sword until it lies diagonally. <strong>Turn</strong> still swings it left or right around the upright axis of the screen. <strong>Tilt</strong> tips it toward or away from you around the horizontal axis. <strong>Rotate</strong> spins it in the picture, clockwise for positive changes.</p>
+<p>Changing <strong>Turn</strong> from 20 to 30 adds 10° to the pose you see. The order of your moves matters. Use <strong>Save scene</strong> to keep the exact pose. <strong>Reset angles</strong> returns to the selected view and keeps your other settings.</p>
+<h3>Assemble the parts</h3>
 <p><strong>Clothing.</strong> With <code>pfh0_robe006</code> on screen, switch to <strong>All models</strong>, click <strong>Add part</strong> and replace the search text with <code>pfh0_chest003</code>. Click the result. Studio crosses out the chest piece in <strong>Assembly</strong> because this robe hides it. Turn on <strong>Ignore hide flags</strong> under <strong>Appearance</strong> to compare, then switch it back.</p>
 <p><strong>Weapons.</strong> In <strong>All models</strong>, select <code>wswss_b_011</code> and click <strong>Weapon set</strong>. Studio finds the matching middle and top pieces for this short sword. Use <strong>Add part</strong> to mix different sets. Try <strong>Long blade</strong> under <strong>Camera</strong> for a sword. Set <strong>Width</strong> to 100 to see its natural proportions.</p>
 <p><strong>Need separate pieces that line up?</strong> Frame the whole assembly, then check <strong>Also render parts in the same frame</strong> under <strong>Output</strong>. Use <strong>Lock framing</strong> to carry that placement to another set. Check the separate images for clipping.</p>
@@ -184,7 +193,7 @@ Metal 1, 2 · Cloth 1, 2 · Leather 1, 2
 <li>To give a detail its own colour, click <strong>Paint slots</strong>, choose <strong>Leather 1</strong> and brush over the detail. Turn off <strong>Show channel colours</strong> to check it. Click <strong>Apply painting</strong>, then <strong>Save scene</strong> to keep the assignments.</li>
 <li>Choose <strong>PLT + PNG</strong> and click <strong>Export scene</strong>. Inspect the preview before using the PLT. Only the inventory image changes.</li>
 </ol>
-<aside><strong>What do the original swatches mean?</strong> The labels under <strong>Original dyes</strong> identify regions in the original PLT. The swatches show Studio’s preview tints. The item supplies its actual dye values in game.</aside>
+<aside><strong>What do the original swatches mean?</strong> The labels under <strong>Original dyes</strong> identify regions in the original PLT. Hover over a swatch to see its NWN row in the active palette. If the preview tint falls between rows, Studio labels the closest match. Look up that number in the Metal, Cloth or Leather chart. The item supplies the actual dye values in game.</aside>
 </section>
 <section id="help">
 <h2>When something looks wrong</h2>
@@ -199,8 +208,13 @@ Metal 1, 2 · Cloth 1, 2 · Leather 1, 2
 <dd>A model can give two parts the same name. Studio keeps both and tells you which names it found. If it cannot identify the parent, it stops that model and explains why. A model that reads successfully can still need a visual check.</dd>
 <dt>Where are my files?</dt>
 <dd>Look for the run folder shown below Export in the destination you chose. Open <strong>Sources &amp; output</strong> to see the full location. New reports use source numbers, archive names and asset names so they can travel with your work.</dd>
-<dt>My model needs a texture.</dt>
-<dd>Add the folder or archive containing the named texture under <strong>Sources &amp; output</strong>, then <strong>Apply &amp; scan</strong>. Check <strong>Resolved files &amp; conflicts</strong> to see which file Studio used.</dd>
+<dt>Why is part of my model white?</dt>
+<dd>Check for a missing texture message above the preview. Studio uses opaque white on those surfaces so you can inspect the shape. The notes above <strong>Output</strong> name the affected parts. A missing cutout texture can make a leaf or a ribbon look like a solid card.</dd>
+<dd>Add the named file or its archive under <strong>Sources &amp; output</strong>, then click <strong>Apply &amp; scan</strong>. The warning clears when Studio finds the texture. If you export a PNG or DDS first, it will include the white surface. Restore the texture before using dye layers.</dd>
+<dt>How do I try a different texture?</dt>
+<dd>Open <strong>Appearance → Texture override</strong>. In <strong>Find texture by name</strong>, type part of a name such as <code>pfh0_robe00</code>. You can also search for an extension such as <code>.plt</code>. Exact names appear first. Click a match or use the arrow keys and Enter. The choice applies to every mesh. Press Esc to cancel a search or click <strong>Reset</strong> to restore the model’s own textures.</dd>
+<dt>How do I use a loose file?</dt>
+<dd>Click <strong>Add loose file…</strong> and choose a DDS, PLT, PNG or TGA. If an archive has the same filename, move the loose file above it in the source list. Click <strong>Apply &amp; scan</strong>, then search for that filename. The line below each match tells you which source Studio will use.</dd>
 <dt>The colour list shows an error.</dt>
 <dd>Pick a slot listed under <strong>Fixed-colour art</strong>. If a palette file is missing, add the named file or try a tint such as <code>#698C99</code> on its own line. Studio previews the first 12 lines and accepts up to 256 variations.</dd>
 <dt>Export scene is greyed out.</dt>
@@ -238,7 +252,10 @@ Metal 1, 2 · Cloth 1, 2 · Leather 1, 2
 </section>
 <section id="unix">
 <h2>Start on Linux or macOS</h2>
-<p>Unpack the ZIP. Use Python 3.11 or newer. Open a terminal in the folder containing <code>icon_studio.py</code>. The first two commands prepare Studio and install its dependencies. The third opens the editor in your browser.</p>
+<p><strong>Linux download</strong> — Extract the ZIP into a folder you can write to. You need Python 3.11 or newer with <code>venv</code> and <code>pip</code>. Open a terminal beside <strong>Start Icon Studio.sh</strong> and run this command.</p>
+<pre>sh "Start Icon Studio.sh"</pre>
+<p>The first launch downloads NumPy and Pillow into the extracted folder. Use the same command next time, even when you’re offline.</p>
+<p><strong>GitHub source code on Linux or macOS</strong> — Open a terminal in the folder containing <code>icon_studio.py</code>. The first two commands prepare Studio and install its dependencies. The third opens the editor in your browser.</p>
 <pre>python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python icon_studio.py</pre>

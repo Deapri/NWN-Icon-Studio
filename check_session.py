@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 from urllib.parse import urlsplit
 
 import limits as L
@@ -45,6 +46,23 @@ def check():
             request('/find',413,b' '* (L.SEARCH_BYTES+1))
             request('/progress',200,b'{}')
             request('/stop',200,b'{}')
+            # Exercise the compact browser response, not just the full report.
+            from test_studio import MODEL
+            with tempfile.TemporaryDirectory() as temp:
+                root=Path(temp)
+                (root/'sample.mdl').write_bytes(MODEL)
+                scan=json.loads(request('/scan',200,json.dumps(dict(paths=[temp],output=temp))))
+                listing=dict(version=scan['version'],output=temp,colourList='96\n27\n104')
+                saved=json.loads(request('/save-list',200,json.dumps(listing)))
+                csv=root/saved['path']
+                assert csv.parent==root/'colour-lists' and csv.read_text()==listing['colourList']
+                job=dict(models=['sample'],settings={})
+                data=dict(version=scan['version'],jobs=[job],output=temp)
+                response=json.loads(request('/export',200,json.dumps(data)))
+                assert response['whiteFallbacks']==1
+                assert 'inputs' not in response['results'][0]
+                report=json.loads((root/response['path']/'report.json').read_text(encoding='utf8'))
+                assert report['results'][0]['missingTextures']==['cloth']
         finally:
             process.stdin.close()
             try:
@@ -53,7 +71,7 @@ def check():
                 process.kill()
                 raise
     assert process.returncode==0
-    print('Local launch, private key, origin, request size, controls and launcher shutdown passed.')
+    print('Local launch, private key, origin, request size, controls, export warning and shutdown passed.')
 
 
 if __name__=='__main__':

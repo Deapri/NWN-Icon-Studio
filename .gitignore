@@ -13,6 +13,7 @@ Thumbs.db
 # Windows launcher build and packaged downloads
 /Start Icon Studio.exe
 /NWN-Icon-Studio*.zip
+/dist/
 
 # Local Studio settings, saved work and export folders
 locations.json

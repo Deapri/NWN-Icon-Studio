@@ -1,14 +1,50 @@
-# NWN Icon Studio · 0.2.11 preview
+# NWN Icon Studio · 0.2.18 preview
 
 A local tool for making inventory artwork from Neverwinter Nights models. Pick source archives and loose files, find models through a 2DA or by resource name, then render, compare and export. The browser provides controls. The renderer runs on the CPU. The editor works offline once setup is complete.
 
-[Linux and macOS](#start-on-linux-or-macos) · [Windows](#start-on-windows) · [License](#license)
+## Downloads
 
-**Trying Studio for the first time?** Download and extract the source ZIP or clone the repository. Open [manual.html](manual.html) in your browser from the extracted folder. The first walkthrough uses a stock NWN:EE robe and shows how to export three colours. In Studio, **Manual**, **Setup guide** and **Robe example** open the guide in a separate tab.
+Choose your system and extract the ZIP before starting Studio.
 
-## Start on Linux or macOS
+| Download | How to start |
+| --- | --- |
+| **[Download for Windows](https://github.com/Deapri/NWN-Icon-Studio/releases/download/v0.2.18/NWN-Icon-Studio-0.2.18-Windows.zip)** | Double-click **Start Icon Studio.exe**. [Windows setup](#start-on-windows) |
+| **[Download for Linux](https://github.com/Deapri/NWN-Icon-Studio/releases/download/v0.2.18/NWN-Icon-Studio-0.2.18-Linux.zip)** | Run `sh "Start Icon Studio.sh"` in the extracted folder. [Linux setup](#start-on-linux) |
 
-Use Python 3.11 or newer with NumPy and Pillow 12 or newer. The optional Tkinter component provides native file dialogs. You can always enter full paths. From the unpacked directory, run
+[Release notes and older versions](https://github.com/Deapri/NWN-Icon-Studio/releases) · [Source code](https://github.com/Deapri/NWN-Icon-Studio/tree/v0.2.18) · [macOS and setup from source](#run-from-source) · [License](#license)
+
+**Making your first icon?** Open **Manual** in Studio. The walkthrough uses a robe from NWN:EE and shows how to export three colours. You supply the game files.
+
+## Start on Windows
+
+1. Right-click the Windows ZIP, choose **Extract All** and open the extracted folder.
+2. Double-click **Start Icon Studio.exe**. Look for the gold box icon if Windows hides the file extension.
+3. Leave **Create a desktop shortcut** ticked if you want one, then click **Set up and open**. Studio opens in your browser.
+
+<details>
+<summary>Windows requirements, updates and removal</summary>
+
+- Target systems are 64-bit Windows 10/11 (Intel, AMD or ARM64) with .NET Framework 4.8. This preview is unsigned. Only use a build you trust and respect local security policies.
+- First setup downloads about 50 MB from Python.org and PyPI. The launcher checks the three files against the packaged SHA-256 values before extraction. The private versions are Python 3.14.11, NumPy 2.5.5 and Pillow 13.0.0. No system Python, PATH or global packages are changed. Future launcher builds can select newer versions side by side. Subsequent launches use the installed files offline.
+- Studio installs under `%LOCALAPPDATA%\NWN Icon Studio`. The optional desktop shortcut points to the installed launcher. To remove the Windows copy, stop Studio, remove the shortcut and remove that application folder. Keep source and output folders elsewhere.
+- Minimise the launcher while working. **Stop Studio** ends the session. Closing the final editor tab or losing the browser starts a roughly 20-second grace period, then Studio exits when active exports finish. A manual tab does not count as an editor. If no editor connects, the launcher times out after two minutes. Save recipes before closing the editor.
+- To update, download and extract the new Windows ZIP and open the new launcher. It can reuse the installed tools when the versions match.
+
+</details>
+
+## Start on Linux
+
+Use Python 3.11 or newer with `venv` and `pip`. Extract the Linux ZIP into a folder you can write to. Open a terminal beside **Start Icon Studio.sh** and run the same command every time.
+
+```sh
+sh "Start Icon Studio.sh"
+```
+
+The first launch installs NumPy and Pillow in a private environment inside the extracted folder. Keep the terminal open while using Studio. Later launches work offline. Press **Ctrl+C** in the terminal to stop the server. If the browser stays closed, open the full link printed in the terminal.
+
+## Run from source
+
+On Linux or macOS, extract the GitHub source ZIP or clone the repository. From the folder containing `icon_studio.py`, use Python 3.11 or newer.
 
 ```sh
 python3 -m venv .venv
@@ -16,23 +52,49 @@ python3 -m venv .venv
 .venv/bin/python icon_studio.py
 ```
 
-To start Studio again, run `sh "Start Icon Studio.sh"` from that directory. Keep the terminal open. Ctrl+C in that terminal closes the server. If the browser did not open, copy the printed address into your browser.
-
-## Start on Windows
-
-The source tree includes the [launcher source and build instructions](windows/README.md). If you have the packaged Windows version, double-click **Start Icon Studio.exe**. Leave the desktop shortcut ticked if you want it and click **Set up and open**. The browser opens automatically. The launcher is a standalone Windows application. It needs no console commands or separate Python installation.
-
-- Target systems are 64-bit Windows 10/11 (Intel, AMD or ARM64) with .NET Framework 4.8. This preview is unsigned. Only use a build you trust and respect local security policies.
-- First setup downloads about 50 MB from Python.org and PyPI. The launcher checks the three files against the packaged SHA-256 values before extraction. The private versions are Python 3.14.11, NumPy 2.5.5 and Pillow 13.0.0. No system Python, PATH or global packages are changed. Future launcher builds can select newer versions side by side. Subsequent launches use the installed files offline.
-- Studio installs under `%LOCALAPPDATA%\NWN Icon Studio`. The optional desktop shortcut points to the installed launcher. To remove the Windows copy, stop Studio, remove the shortcut and remove that application folder. Keep source and output folders elsewhere.
-- Minimise the launcher while working. **Stop Studio** ends the session. Closing the final editor tab or losing the browser starts a roughly 20-second grace period, then Studio exits when active exports finish. A manual tab does not count as an editor. If no editor connects, the launcher times out after two minutes. Save recipes before closing the editor.
-- The launcher contains its own copy of the Studio files. Anyone changing the source must rebuild the launcher to include those edits. See [Windows build notes](windows/README.md) in the source distribution.
+Next time, run `sh "Start Icon Studio.sh"`. Tkinter enables native file dialogs. You can also type full paths. To build the Windows launcher from source, follow the [Windows build notes](windows/README.md).
 
 ## All platforms
 
 Use one editor tab. Open Studio from the launcher or use the full terminal link. The link contains a private key for this run. Keep it out of screenshots and shared messages. Studio removes the key from the address bar and uses tab storage to support refresh. If the browser blocks storage, reopen from the launcher.
 
-The editor listens only on 127.0.0.1 and checks the origin and launch key. It runs with your account’s file permissions. Use trusted sources and recipes, and review older recipes for private paths before sharing them. It reads the sources you select, including companion BIFs for an explicit KEY, and exports beneath the folder you applied. New recipes use the selected source list in priority order. The editor asks for missing sources and keeps your chosen destination. The browser handles recipe and list downloads. For an offline workflow choose folders stored on this computer.
+The editor listens only on 127.0.0.1 and checks the origin and launch key. It runs with your account’s file permissions. Use trusted sources and recipes, and review older recipes for private paths before sharing them. It reads the sources you select, including companion BIFs for an explicit KEY, and exports beneath the folder you applied. New recipes use the selected source list in priority order. The editor asks for missing sources and keeps your chosen destination. Your browser downloads scenes and queues. Studio saves colour lists inside your output folder. For an offline workflow choose folders stored on this computer.
+
+## What changed in 0.2.18
+
+Hover over an **Original dyes** swatch to find the corresponding NWN palette row. Studio labels the closest match when the preview tint falls between rows. **Save list** now writes a new CSV to `colour-lists` in your chosen output folder and shows the saved filename.
+
+## What changed in 0.2.17
+
+The large view keeps the model at 256 pixels on the longer side while you position it and after you let go. After a one-second pause, the small icon and colour samples update together. **New · actual size** names the format shown. PNG shows the finished render, DDS shows the pixels after compression, and PLT shows the dye slots with your preview colours. Imported flat icons keep their own dimensions.
+
+## What changed in 0.2.16
+
+Studio now draws a missing model texture in opaque white so you can inspect the shape under normal lighting. The preview names the missing texture. The notes above **Output** identify the affected parts and meshes. Intentionally untextured surfaces keep their diffuse colours. Studio still reports errors when a file is present but unreadable.
+
+PNG and DDS exports include the white surface. Check the export summary and `report.json` for warnings. The fallback has no dye channels. Restore the texture before using a painted scene, colour variants, PLT output or NUI layers.
+
+## What changed in 0.2.15
+
+Under **Appearance → Texture override**, search by full or partial resource name, with or without an extension. Exact names appear first. The dropdown shows up to 100 matches, the active source and any duplicate count. Click a result or use the arrow keys and Enter to apply it to every mesh. **Esc** cancels the search. **Reset** restores the model’s own textures.
+
+For a file outside the library, click **Add loose file…**. Check the source order, click **Apply & scan**, then look up the texture by name. Studio saves the chosen filename with the scene.
+
+## What changed in 0.2.14
+
+Click **Metal**, **Cloth** or **Leather** above the colour list to see swatches from your selected sources. The chart identifies the palette file, the available row numbers and the material slots visible on the current icon. Close it with **Close** or **Esc**. The finished icon and colour samples now update one second after your last slider adjustment.
+
+## What changed in 0.2.13
+
+The large view follows the model as you move a slider. The last finished icon and colour samples stay visible until you pause. Studio then refreshes them together. Wait for **New · actual size** before checking edges, painting, queueing or exporting the current pose.
+
+**Zoom %** shows the scale relative to the starting view. Auto-fit can shrink a long item when you turn it across a narrow canvas. Adjust Zoom to fine-tune that fit or use **Lock framing** to keep the same scale through a turn. Recipes store the unrounded multiplier of the current fit, so reopening a scene preserves its framing.
+
+## What changed in 0.2.12
+
+**Turn**, **Tilt** and **Rotate** follow the screen axes, even with a diagonal weapon or an upside-down model. Each move starts from the pose you see. **Reset angles** returns to the selected view while keeping width, framing, dyes and lighting. A locked frame keeps the assembly’s centre in place as you turn it, even when the model origin is far away.
+
+Older scenes open in their original pose. Use **Save scene** or **Save queue** to reproduce a new pose exactly. The order of the moves matters, so copying just the three numbers can give a different result. Use 0.2.12 or later for new camera moves and framing locks.
 
 ## What changed in 0.2.11
 
@@ -82,8 +144,8 @@ For development checks, run `python3 -m unittest -q` and `python3 check_session.
 2. Arrange one path per line. First source wins for the same filename and type. Within a folder, loose files precede archives, followed by alphabetical path order. Put individual archives on separate lines when order matters. Check **Resolved files & conflicts**. A selected table can override table priority. This is a user-defined stack, independent of a running module.
 3. Choose a separate existing output folder. Click **Apply & scan**. The tool never edits source assets or 2DAs. Each export uses a fresh icon-run directory with one numbered folder per job. Rescan after editing sources.
 4. Search for a model or select a **Source 2DA**. For baseitems.2da, choose a row by label or item class. For parts_robe.2da, choose a row and specify a body prefix such as pfh0 or pmh0. A grey missing entry indicates that the model isn't in the selected sources. It does not establish a game defect.
-5. Click a model. For the robe example, compare the original `ipf_robe006.plt` with the new render at actual size. The large view is for inspecting edges. Switch backdrops to judge transparency. The smooth preview affects only the large view.
-6. Set view, framing, light and exposure. Click a number beside any camera, pose or surface slider to type a whole number. Hover for its limits. Enter or Tab accepts the value. Escape restores the previous value. Blank, fractional or out-of-range entries revert when you leave the field. Use **Match existing framing** for one item with an existing icon on the same canvas. It fits the new silhouette inside the existing nontransparent bounding box while preserving aspect ratio. **Lock framing** keeps scale and origin for subsequent models. An off-canvas warning blocks export until you adjust the view.
+5. Click a model. Position it in the large view and switch backdrops to judge transparency. **Smooth large view** only changes how the browser enlarges that view. Compare the original `ipf_robe006.plt` with the new icon at actual size to check the finished edges.
+6. Set view, framing, light and exposure. Click a number beside any camera, pose or surface slider to type a whole number. Hover for its limits. Enter or Tab accepts the value. Escape restores the previous value. Blank, fractional or out-of-range entries revert when you leave the field. Use **Match existing framing** for one item with an existing icon on the same canvas. It fits the new silhouette inside the existing nontransparent bounding box while preserving aspect ratio. **Lock framing** keeps the scale and rotation centre of the assembly for subsequent models. An off-canvas warning blocks export until you adjust the view.
 7. Pick format and optional output name. Export one scene or queue several. Review the sheet and each relevant part before trying them in game.
 
 ## Selecting valid 2DA rows
@@ -96,13 +158,13 @@ The **Row** dropdown and both **Queue a row range** selectors use the exact sour
 
 ## Inventory dyes and colour lists
 
-**Original dyes** lists the material channels found in visible PLT pixels before conversion or painting. Skin, hair and tattoos appear separately under **Body**. Hover over a swatch for its PLT slot number, palette filename, pixel count and current preview tint. PLT artwork stores shading and slot assignments. Actual dye values come from the item. The swatches show the studio preview. Fixed-colour icons have no PLT slots. For multipart scenes use the **Original** dropdown to inspect each available source icon. The run report records the original files and slots separately from the rendered channels.
+**Original dyes** lists the material channels found in visible PLT pixels before conversion or painting. Skin, hair and tattoos appear separately under **Body**. Hover over a swatch for its NWN row, palette filename and pixel count. Studio compares the tint with the midtone of each row in the active palette. A tie uses the first matching row. If a palette is unavailable, the tooltip says so. PLT artwork stores shading and slot assignments. Actual dye values come from the item. The swatches show the studio preview. Fixed-colour icons have no PLT slots. For multipart scenes use the **Original** dropdown to inspect each available source icon. The run report records the original files and slots separately from the rendered channels.
 
 1. Choose a model or open **Use existing icon artwork** in the library. Supply a filename including its extension from the selected sources. Flat icons keep their dimensions and bypass the camera and lighting.
 2. Existing PLT regions keep their channels. For fixed-colour art, choose the initial slot under **Icon dyes**. This takes brightness from the source RGB and cuts out pixels below the Alpha threshold. Colour information is lost in this conversion. The original stays in the library.
 3. Finish framing. In **Paint slots**, choose the channel for a trim, strap or other detail and brush over the icon. The channel view shows the assigned regions. Uncheck it to see the approximate tint. Restore source removes assignments. You can undo up to 32 strokes. Apply the painting and save the scene. Painting moves existing pixels between channels while retaining brightness. If the underlying image changes, restore its settings or clear the painting. Paint the final assembly with separate part export switched off.
 4. Choose **PLT + PNG** for editable artwork or use the current preview as a flat PNG. These exports affect only the icon. The tool never changes character models, worn textures or tables.
-5. Optionally paste a **Colour list**, import a headerless CSV, TSV or text file, or save the current list for another scene. One line produces one additional flat icon. Use a number for a palette row or a hex colour such as `#698C99` for a simple tint. Set **Single colours apply to** to one slot or all armour slots. For independent colours, enter six values per line in this order.
+5. Optionally paste a **Colour list**, import a headerless CSV, TSV or text file, or save the current list for another scene. Click **Output folder** below the list to change the destination for both lists and exports. **Import list** restores the lines. Choose the target slot again. One line produces one additional flat icon. Use a number for a palette row or a hex colour such as `#698C99` for a simple tint. Set **Single colours apply to** to one slot or all armour slots. For independent colours, enter six values per line in this order.
 
 | Metal 1 | Metal 2 | Cloth 1 | Cloth 2 | Leather 1 | Leather 2 |
 | --- | --- | --- | --- | --- | --- |

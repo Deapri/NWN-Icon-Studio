@@ -6,6 +6,7 @@ import struct
 
 import numpy as np
 from PIL import Image, ImageFilter
+from models import transform
 
 DYES = ['#e9b394','#855031','#c3d1dd','#eabc74','#4fa5a4',
         '#edc487','#709fae','#995936','#ac8568','#d68854']
@@ -52,7 +53,8 @@ def unit(v):
     return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
 
 
-def camera(meshes,cfg,w,h):
+def camera_matrix(cfg):
+    # Keep the original preset/recipe projection, including the blade width.
     basis={'Front':[[-1,0,0],[0,0,1],[0,1,0]],'Blade':[[0,0,1],[0,1,0],[-1,0,0]],
            'Top':[[1,0,0],[0,1,0],[0,0,1]]}[cfg['view']]
     y,t,r=np.deg2rad([cfg['yaw'],cfg['pitch'],cfg['roll']])
@@ -61,21 +63,45 @@ def camera(meshes,cfg,w,h):
     e,f=np.cos(r),np.sin(r)
     mat=np.array([[e,f,0],[-f,e,0],[0,0,1]])@np.array([[1,0,0],[0,c,-d],[0,d,c]])@np.array([[a,0,b],[0,1,0],[-b,0,a]])@basis
     mat=np.array([[e,f,0],[-f,e,0],[0,0,1]])@np.diag([cfg['width']/100.,1,1])@np.array([[e,-f,0],[f,e,0],[0,0,1]])@mat
+    # A new move acts on what is already in the view, after all model transforms.
+    if cfg.get('orbit'):
+        mat=transform((0,0,0),cfg['orbit']['q'],quat=True)[:3,:3]@mat
+    return mat
+
+
+def camera(meshes,cfg,w,h):
+    mat=camera_matrix(cfg)
+    fixed=cfg.get('fixed')
+    if fixed and len(fixed)==6:
+        # Keep the same point of the whole assembly under the same pixel, even
+        # when rendering a single component or a model with a distant origin.
+        ppm,x,y,*pivot=fixed
+        mid=mat@pivot
+        return mat,ppm,x-mid[0]*ppm,y+mid[1]*ppm,tuple(fixed)
     v=np.vstack([m.points[np.unique(m.faces)]@mat.T for m in meshes])
     lo,hi=v.min(0),v.max(0)
-    width,height=np.maximum(hi-lo,1e-7)[:2]
-    zoom=cfg['zoom']/100.
-    if cfg.get('fixed'):
-        ppm,x0,y0=cfg['fixed']
-        return mat,ppm,x0,y0
-    if cfg.get('referenceBox'):
-        left,top,right,bottom=cfg['referenceBox']
-        ppm=min((right-left)/width,(bottom-top)/height)*zoom
-        mid=(lo+hi)/2
-        return mat,ppm,(left+right)/2-mid[0]*ppm+cfg['x'],(top+bottom)/2+mid[1]*ppm+cfg['y']
-    ppm=min((w-6)/width,(h-6)/height)*zoom
     mid=(lo+hi)/2
-    return mat,ppm,w/2-mid[0]*ppm+cfg['x'],h/2+mid[1]*ppm+cfg['y']
+    pivot=np.linalg.solve(mat,mid)
+    if fixed:
+        # Legacy locks stored the screen position of the model's origin.
+        ppm,cx,cy=fixed
+        x,y=cx+mid[0]*ppm,cy-mid[1]*ppm
+    else:
+        width,height=np.maximum(hi-lo,1e-7)[:2]
+        left,top,right,bottom=cfg.get('referenceBox') or (3,3,w-3,h-3)
+        ppm=min((right-left)/width,(bottom-top)/height)*(cfg['zoom']/100.)
+        x,y=(left+right)/2+cfg['x'],(top+bottom)/2+cfg['y']
+        cx,cy=x-mid[0]*ppm,y+mid[1]*ppm
+    return mat,ppm,cx,cy,tuple(map(float,(ppm,x,y,*pivot)))
+
+
+def zoom_scale(meshes,cfg,size,frame):
+    """Convert a percentage of the current fit to a percentage of the starting fit."""
+    if not cfg.get('orbit') and not cfg.get('fixed'):
+        return 1.
+    start={**cfg,'orbit':None,'fixed':None,'zoom':100}
+    base=camera(meshes,start,*size)[1]
+    return float(frame[0]*100/(base*cfg['zoom']))
 
 
 @dataclass
@@ -86,15 +112,18 @@ class Art:
     frame: tuple
 
 
-def render(meshes,cfg,size,cam=None):
+def render(meshes,cfg,size,cam=None,*,model_view=False):
     w,h=size
-    ss=cfg['samples']
+    # The positioning view draws only the textured model. The separate icon
+    # pass applies output sampling, outlines and dye layers after idle.
+    ss=256//max(w,h) if model_view else cfg['samples']
     W,H=w*ss,h*ss
     zbuf=np.full((H,W),-np.inf)
     canvas=np.zeros((H,W,3),float)
     layers=np.zeros((H,W),np.uint8)
-    is_plt=all(m.texture.shape[2]==2 for m in meshes)
-    mat,ppm,cx,cy=cam if cam is not None else camera(meshes,cfg,w,h)
+    is_plt=not model_view and all(m.texture.shape[2]==2 for m in meshes)
+    palette=np.array([list(bytes.fromhex(c[1:])) for c in cfg['dyes']])
+    mat,ppm,cx,cy,frame=cam if cam is not None else camera(meshes,cfg,w,h)
     smooth,ink,spec=STYLES[cfg['style']]
     ink=ink*cfg['ink']/100
     spec*=cfg['shine']/100
@@ -159,7 +188,6 @@ def render(meshes,cfg,size,cam=None):
                     layer=sample[:,1]
                     diffuse=sample[:,:1].astype(float)
                     if not is_plt:
-                        palette=np.array([list(bytes.fromhex(c[1:])) for c in cfg['dyes']])
                         diffuse=diffuse*palette[np.minimum(layer,9)]/175
                     metal=np.isin(layer,[2,3])
                 else:
@@ -180,6 +208,9 @@ def render(meshes,cfg,size,cam=None):
                 if is_plt:
                     layers[y[ok],x[ok]]=layer[ok]
     visible=np.isfinite(zbuf)
+    if model_view:
+        rgba=np.dstack((canvas.clip(0,255),visible*255)).astype('uint8')
+        return Art(Image.fromarray(rgba),None,clipped,frame)
     if not visible.any():
         raise ValueError('No visible pixels. Check camera, cutout threshold and two-sided rendering.')
     if ink:
@@ -203,4 +234,4 @@ def render(meshes,cfg,size,cam=None):
         im=Image.fromarray(np.dstack((rgb.clip(0,255),np.rint(coverage*255))).astype(np.uint8))
     if not im.getbbox():
         raise ValueError('Nothing survives downsampling at this size.')
-    return Art(im,plt,clipped,(float(ppm),float(cx),float(cy)))
+    return Art(im,plt,clipped,frame)

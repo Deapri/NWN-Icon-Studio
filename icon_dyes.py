@@ -7,6 +7,7 @@ from painter import colorize
 
 ICON_SIZES={(32,32),(64,64),(64,96),(64,128)}
 ARMOUR_SLOTS=(2,3,4,5,6,7)
+SWATCH_MIDTONE=175
 
 
 def from_rgba(pixels,slot,cutoff):
@@ -63,6 +64,10 @@ SLOT_NAMES=('Skin','Hair','Metal 1','Metal 2','Cloth 1','Cloth 2','Leather 1','L
 PALETTES=('skin','hair','armor','armor','cloth','cloth','leath','leath','tattoo','tattoo')
 
 
+def palette_name(slot):
+    return 'pal_'+PALETTES[slot]+'01.tga'
+
+
 def visible_slots(plt,dyes):
     """Count only non-transparent pixels, keeping preview tints separate from PLT data."""
     if plt is None:
@@ -70,7 +75,7 @@ def visible_slots(plt,dyes):
     visible=plt[:,:,0]!=255
     counts=np.bincount(plt[:,:,1][visible],minlength=len(SLOT_NAMES))
     return [dict(slot=k,name=SLOT_NAMES[k],kind='material' if k in ARMOUR_SLOTS else 'body',
-                 palette='pal_'+PALETTES[k]+'01.tga',pixels=int(count),previewHex=dyes[k])
+                 palette=palette_name(k),pixels=int(count),previewHex=dyes[k])
             for k,count in enumerate(counts) if count]
 
 
@@ -85,23 +90,66 @@ def dye_masks(art):
     return values,used
 
 
-def palette_rows(scene,slot):
+def decode_palette(data,slot):
     from resources import rgba_pixels
-    name='pal_'+PALETTES[slot]+'01.tga'
-    if name not in scene.lib.files:
+    rows=rgba_pixels(data,'tga',max_pixels=256*256)[::-1].copy()
+    if rows.shape[1]!=256 or not 1<=len(rows)<=256:
+        raise ValueError('Expected 256 intensity columns and up to 256 rows in '+palette_name(slot))
+    # Legacy metal palette alpha blends the tint over grey. Icon coverage
+    # comes from the PLT mask, never from material shininess.
+    if PALETTES[slot]=='armor':
+        alpha=rows[:,:,3:4].astype(float)/255
+        rows[:,:,:3]=np.rint(alpha*rows[:,:,:3]+(1-alpha)*[150,150,155])
+    rows[:,:,3]=255
+    return rows
+
+
+def palette_resource(lib,slot):
+    name=palette_name(slot)
+    if name not in lib.files:
         raise ValueError('Add '+name+' to your sources or use hex colours.')
-    if name not in scene.images:
-        rows=rgba_pixels(scene.fetch(name),'tga',max_pixels=256*256)[::-1].copy()
-        if rows.shape[1]!=256 or not 1<=len(rows)<=256:
-            raise ValueError('Expected 256 intensity columns and up to 256 rows in '+name)
-        # Legacy metal palette alpha blends the tint over grey. Icon coverage
-        # comes from the PLT mask, never from material shininess.
-        if PALETTES[slot]=='armor':
-            alpha=rows[:,:,3:4].astype(float)/255
-            rows[:,:,:3]=np.rint(alpha*rows[:,:,:3]+(1-alpha)*[150,150,155])
-        rows[:,:,3]=255
-        scene.images[name]=rows
-    return scene.images[name]
+    return lib.files[name][0]
+
+
+def palette_rows(scene,slot):
+    name=palette_resource(scene.lib,slot).name
+    key=('palette',name)
+    if key not in scene.images:
+        scene.images[key]=decode_palette(scene.fetch(name),slot)
+    return scene.images[key]
+
+
+def palette_swatches(lib,material):
+    """Preview both slots from the same source and row order as icon exports."""
+    slot=next((k for k in ARMOUR_SLOTS if SLOT_NAMES[k].rsplit(' ',1)[0]==material),None)
+    if slot is None:
+        raise ValueError('Choose Metal, Cloth or Leather.')
+    ref=palette_resource(lib,slot)
+    rows=decode_palette(ref.read(),slot)
+    samples=rows[:,[80,SWATCH_MIDTONE,220],:3]
+    return dict(source=ref.origin,swatches=[['#'+rgb.tobytes().hex() for rgb in row] for row in samples])
+
+
+def original_dye_rows(scene,originals):
+    """Match the displayed preview tints to chart midtones. PLTs store no dye row."""
+    matches={}
+    unavailable=set()
+    for icon in originals:
+        for slot in icon['slots']:
+            k=slot['slot']
+            if k in matches or slot['palette'] in unavailable:
+                continue
+            try:
+                rows=palette_rows(scene,k)
+            except Exception:
+                # An optional missing or unreadable chart must not hide the icon.
+                unavailable.add(slot['palette'])
+                continue
+            rgb=list(bytes.fromhex(slot['previewHex'][1:]))
+            distance=((rows[:,SWATCH_MIDTONE,:3].astype(np.int32)-rgb)**2).sum(axis=1)
+            best=int(distance.argmin())
+            matches[k]=dict(row=best,exact=bool(distance[best]==0))
+    return matches
 
 
 def colour_list(text,slot=''):
@@ -202,7 +250,7 @@ def export_sheets(folder,scene,art):
             label='Fixed'
             palette=None
         else:
-            palette='pal_'+PALETTES[slot]+'01.tga'
+            palette=palette_name(slot)
             rows=palette_rows(scene,slot)
             sheet=np.zeros((h*16,w*16,4),np.uint8)
             mask=used[slot]

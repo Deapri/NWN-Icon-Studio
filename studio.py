@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 
-from resources import plt_pixels,rgba_pixels
+from resources import TEXTURE_SUFFIXES,plt_pixels,rgba_pixels
 from models import GeometryBudget,ModelLimit,ModelReadError,parse,attach
 from icon_dyes import visible_slots,export_variants,export_sheets,ICON_SIZES,ARMOUR_SLOTS,from_rgba,paint_slots
 from painter import Art,render,camera,colorize,encode_plt,pair,DYES,STYLES
@@ -20,7 +20,7 @@ WEAPON = re.compile(r'^(w[a-z0-9]+)_([bmt])_(\d+)$')
 SLOTS = {'chest':'torso','pelvis':'pelvis','belt':'belt','neck':'neck','shol':'lshoulder','shor':'rshoulder',
          'bicepl':'lbicep','bicepr':'rbicep','forel':'lforearm','forer':'rforearm','handl':'lhand',
          'handr':'rhand','legl':'lthigh','legr':'rthigh','shinl':'lshin','shinr':'rshin','footl':'lfoot','footr':'rfoot'}
-DEFAULTS=dict(style='Illustrated',width=100,sleeves=0,view='Front',yaw=0,pitch=0,roll=0,zoom=100,x=0,y=0,exposure=100,
+DEFAULTS=dict(style='Illustrated',width=100,sleeves=0,view='Front',yaw=0,pitch=0,roll=0,orbit=None,zoom=100,x=0,y=0,exposure=100,
               shine=100,light=-40,ink=100,samples=4,twoSided=False,cutoff=100,dyes=DYES,size='Auto',
               nui=False,colourList='',listSlot='',convertSlot='',iconFile='',paint=None,texture='',robeTable='',ignoreRules=False,match=False,fixed=None,split=False,format='PNG',stem='')
 BOUNDS={'width':(40,400),'sleeves':(-45,45),'yaw':(-180,180),'pitch':(-180,180),'roll':(-180,180),'zoom':(5,500),'x':(-256,256),
@@ -30,23 +30,49 @@ class EmptyModel(ValueError):
     pass
 
 
-class MissingTexture(ValueError):
-    pass
+# A neutral diffuse sample still receives normal model lighting. Keep it
+# separate from source pixels so it cannot acquire a dye slot or file hash.
+MISSING_WHITE=np.full((1,1,4),255,dtype=np.uint8)
+MISSING_WHITE.setflags(write=False)
+
+
+def check_orbit(orbit):
+    """Keep the saved camera rotation rigid and the three dial readings editable."""
+    if orbit is None:
+        return
+    if not isinstance(orbit,dict) or set(orbit)!={'q','angles'}:
+        raise ValueError('Invalid camera rotation')
+    q,angles=orbit['q'],orbit['angles']
+    if (not isinstance(q,list) or len(q)!=4 or
+            not all(type(v) in (float,int) and -1<=v<=1 for v in q) or
+            not math.isclose(math.hypot(*q),1,abs_tol=1e-9)):
+        raise ValueError('Invalid camera rotation')
+    if (not isinstance(angles,list) or len(angles)!=3 or
+            not all(type(v) is int and -180<=v<=180 for v in angles)):
+        raise ValueError('Invalid camera angles')
 
 
 def validate(opts):
     c={**DEFAULTS,**opts}
+    check_orbit(c['orbit'])
     c.pop('referenceBox',None)
     if c['convertSlot']!='':
         c['convertSlot']=int(c['convertSlot'])
         if c['convertSlot'] not in ARMOUR_SLOTS:
             raise ValueError('Choose an armour dye slot from 2 to 7')
     for key,(a,b) in BOUNDS.items():
-        if not isinstance(c[key],int) or not a<=c[key]<=b:
+        # The editor displays whole percentages of the starting scale. Its
+        # equivalent multiplier of a rotated silhouette's fit may be fractional.
+        if key=='zoom':
+            if type(c[key]) not in (int,float) or not a<=c[key]<=b:
+                raise ValueError(f'zoom must be from {a} to {b}')
+        elif not isinstance(c[key],int) or not a<=c[key]<=b:
             raise ValueError(f'{key} must be an integer from {a} to {b}')
     if len(c['dyes'])!=10 or not all(re.fullmatch(r'#[0-9a-fA-F]{6}',s) for s in c['dyes']):
         raise ValueError('Specify ten dye colors')
-    if c['fixed'] is not None and (len(c['fixed'])!=3 or not all(math.isfinite(x) and abs(x)<1e7 for x in c['fixed']) or c['fixed'][0]<=0):
+    fixed=c['fixed']
+    if fixed is not None and (not isinstance(fixed,(tuple,list)) or len(fixed) not in (3,6) or
+                              not all(isinstance(x,(int,float)) and abs(x)<1e7 for x in fixed) or fixed[0]<=0):
         raise ValueError('Invalid locked camera')
     if c['style'] not in STYLES or c['format'] not in ['PNG','PLT','DDS']:
         raise ValueError('Unsupported preset')
@@ -146,6 +172,7 @@ def portable_jobs(lib,jobs,source_order=None):
         if not isinstance(job,dict) or not isinstance(job.get('settings'),dict) or not isinstance(job.get('models'),list):
             raise ValueError('Each job needs a model list and settings.')
         opts=job['settings']
+        check_orbit(opts.get('orbit'))
         config=mapped(opts,DEFAULTS.keys()|fields)
         if 'links' in opts:
             config['links']={name:mapped(link,fields) for name,link in opts['links'].items() if name in job['models']}
@@ -207,6 +234,7 @@ class Scene:
         self.notes=[]
         self.hidden=[]
         self.meshes=[]
+        self.missing_textures={}
         self.images={}
         self.image_bytes=0
         self.materials={}
@@ -269,11 +297,12 @@ class Scene:
             for mesh in meshes:
                 mesh.part=n
                 mesh.texture=self.texture(mesh,n)
-                if c['convertSlot']!='' and mesh.texture.shape[2]==4 and mesh.texture.shape[:2]==(1,1):
-                    mesh.texture=from_rgba(mesh.texture,c['convertSlot'],c['cutoff'])
                 self.meshes.append(mesh)
         if not self.meshes:
             raise EmptyModel('No visible meshes. This may be an intentional empty part.')
+        for name,uses in self.missing_textures.items():
+            targets=', '.join(sorted(uses))
+            self.notes.append(f'Missing texture “{name}”. Using opaque white on {targets}.')
         if c['sleeves']:
             posed=False
             for mesh in self.meshes:
@@ -332,7 +361,10 @@ class Scene:
         c=self.cfg
         name=mesh.bitmap
         if c['texture']:
-            key=c['texture'].strip().lower()
+            name=c['texture'].strip().lower()
+            if not name.endswith(TEXTURE_SUFFIXES):
+                raise ValueError('Texture must include .plt, .dds, .tga or .png')
+            key=name if name in self.lib.files else None
         elif PART.match(n) and n+'.plt' in self.lib.files:
             key=n+'.plt'
         else:
@@ -347,13 +379,14 @@ class Scene:
             if name in ('','null','****'):
                 msg=mesh.name+' uses untextured diffuse color.'
                 self.notes.append(msg)
-                return np.uint8([[list(np.clip(np.array(mesh.diffuse)*255,0,255))+[255]]])
-            key=next((name+'.'+t for t in ('plt','dds','tga','png') if name+'.'+t in self.lib.files),None)
-            if not key:
-                raise MissingTexture(f'{n} needs {name}. Add its texture source or choose a texture explicitly.')
+                pixels=np.uint8([[list(np.clip(np.array(mesh.diffuse)*255,0,255))+[255]]])
+                return pixels if c['convertSlot']=='' else from_rgba(pixels,c['convertSlot'],c['cutoff'])
+            key=next((name+t for t in TEXTURE_SUFFIXES if name+t in self.lib.files),None)
+        if key is None:
+            target=n if mesh.name==n else f'{n} / {mesh.name}'
+            self.missing_textures.setdefault(name,set()).add(target)
+            return MISSING_WHITE
         if key not in self.images:
-            if key.split('.')[-1] not in ('plt','dds','tga','png'):
-                raise ValueError('Texture must include .plt, .dds, .tga or .png')
             data=self.fetch(key)
             remaining=L.SCENE_IMAGE_BYTES-self.image_bytes
             if key.endswith('.plt'):
@@ -414,16 +447,42 @@ class Scene:
         else:
             art=render(self.meshes,self.cfg,self.size)
         self.base_pixels=art.plt
-        self.signature=paint_slots(art,self.cfg,self.names)
+        # A saved painting belongs to the resolved icon. Keep its data intact
+        # for a rescan, without applying it to the white diagnostic surface.
+        self.signature=None if self.missing_textures else paint_slots(art,self.cfg,self.names)
         return art
+
+    def missing_dye_problem(self):
+        c=self.cfg
+        if self.missing_textures and (c['paint'] or c['format']=='PLT' or c['nui'] or c['colourList'].strip()):
+            names=', '.join(self.missing_textures)
+            return f'Restore {names} before using dye layers. The white fallback has no dye slots.'
+        return ''
 
     def report(self,art):
         originals=[info for info,_ in self.originals()]
         channels=[s['name'] for s in visible_slots(art.plt,self.cfg['dyes']) if s['kind']=='material']
         return dict(models=self.names,hidden=self.hidden,notes=self.notes,triangles=self.triangles,
+                    missingTextures=list(self.missing_textures),
                     originals=originals,channels=channels,
                     size=self.size,frame=art.frame,canPLT=art.plt is not None and self.size in ICON_SIZES,clipped=art.clipped,dyeable=art.plt is not None,
                     inputs=self.used,name=self.stem,settings=self.cfg)
+
+
+def decoded_dds(data):
+    """Display the top mip in the same orientation as the inventory icon."""
+    return Image.fromarray(rgba_pixels(data,'dds')[::-1])
+
+
+def preview_icon(art,fmt):
+    # The PNG and the tinted PLT already have their output pixels. Only DDS
+    # needs a compression round trip. Keep the source for swatches and paint.
+    if fmt=='DDS' and art.image.size==(64,64):
+        data,_=pair(art.image)
+        return decoded_dds(data),'DDS'
+    if fmt=='PLT' and art.plt is not None and art.image.size in ICON_SIZES:
+        return art.image,'PLT'
+    return art.image,'PNG'
 
 
 def export_art(target,stem,art,fmt):
@@ -475,6 +534,9 @@ def diagnostic(exc):
 def export_job(lib,job,stage):
     """Release geometry and source buffers before starting the next scene."""
     scene=Scene(lib,job['models'],job['settings'])
+    problem=scene.missing_dye_problem()
+    if problem:
+        raise ValueError(problem)
     art=scene.paint()
     fmt=scene.cfg['format']
     pending=[(scene.stem,art)]
@@ -494,7 +556,7 @@ def export_job(lib,job,stage):
     result=dict(scene.report(art),colours=colours,encoder=encoder,folder=stage.name,outputs=[p.name for p in sorted(stage.iterdir())])
     decoded=art.image
     if fmt=='DDS':
-        decoded=Image.fromarray(rgba_pixels((stage/(scene.stem+'.dds')).read_bytes(),'dds')[::-1])
+        decoded=decoded_dds((stage/(scene.stem+'.dds')).read_bytes())
     if fmt=='PLT':
         decoded=colorize(plt_pixels((stage/(scene.stem+'.plt')).read_bytes())[::-1],scene.cfg['dyes'])
     return result,(scene.stem,decoded)
@@ -520,7 +582,7 @@ def run(lib,jobs,output,progress=None):
         except Exception as exc:
             if stage.exists():
                 stage.rename(target/(stage.name+'-incomplete'))
-            category=('empty' if isinstance(exc,EmptyModel) else 'missing texture' if isinstance(exc,MissingTexture)
+            category=('empty' if isinstance(exc,EmptyModel)
                       else 'safety limit' if isinstance(exc,ModelLimit) else 'model read' if isinstance(exc,ModelReadError) else 'error')
             results.append(dict(models=job.get('models',[]),category=category,error=diagnostic(exc)))
     sheet(thumbnails,target/'review.png')

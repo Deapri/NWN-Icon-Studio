@@ -16,7 +16,8 @@ from models import weapon_effect_geometry
 
 TYPES = {3:'tga', 6:'plt', 2002:'mdl', 2017:'2da', 2033:'dds', 2072:'mtr'}
 ARCHIVES = {'.hak','.mod','.erf'}
-EXTS = {'.'+t for t in TYPES.values()} | {'.png'}
+TEXTURE_SUFFIXES = ('.plt','.dds','.tga','.png')
+EXTS = {'.'+t for t in TYPES.values()} | set(TEXTURE_SUFFIXES)
 READ_LIMITS = {'.2da': L.TABLE_BYTES, '.mdl': L.MODEL_BYTES, '.mtr': L.MATERIAL_BYTES}
 
 @dataclass(frozen=True)
@@ -227,6 +228,7 @@ class Library:
         self.table_names = {t.origin:t.name for t in self.tables}
         self.legacy_tables={t.legacy_origin:t.origin for t in self.tables}
         self.models = sorted(n[:-4] for n in self.files if n.endswith('.mdl'))
+        self.textures = sorted(n for n in self.files if n.endswith(TEXTURE_SUFFIXES))
         self.names = set(self.models)
         self.body_variants = defaultdict(set)
         self.body_codes = set()
@@ -358,6 +360,19 @@ class Library:
     def check_mapping(*fields):
         if any(not isinstance(f,str) or len(f)>L.QUERY_CHARS for f in fields):
             raise ValueError(f'Use at most {L.QUERY_CHARS} characters per search or mapping field.')
+
+    def texture_matches(self,query):
+        """Exact filenames and bare resrefs first, then partial names. Read no pixels."""
+        self.check_mapping(query)
+        query=query.strip().lower()
+        exact=[query] if query.endswith(TEXTURE_SUFFIXES) else []
+        exact.extend(query+suffix for suffix in TEXTURE_SUFFIXES)
+        for name in exact:
+            if name in self.files:
+                yield name
+        for name in self.textures:
+            if query in name and name not in exact:
+                yield name
 
     def candidates(self,source,row,column='',prefix='pfh0',pattern='',*,include_fx=False,rows=None):
         source=self.legacy_tables.get(source,source)
