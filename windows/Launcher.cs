@@ -13,7 +13,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("NWN Icon Studio")]
 [assembly: AssemblyProduct("NWN Icon Studio")]
-[assembly: AssemblyVersion("0.2.11.0")]
+[assembly: AssemblyVersion("0.2.18.0")]
 
 namespace IconStudio {
     internal sealed class Launcher : Form {

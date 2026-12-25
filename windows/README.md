@@ -1,10 +1,16 @@
-# Windows launcher · 0.2.11
+# Windows launcher · 0.2.18
 
 Start Icon Studio.exe is a Windows Forms application compiled for AnyCPU. It embeds the application and its manual. The private runtime and the two Python packages are downloaded only during setup or repair. Setup never calls a system Python, package manager or script host.
 
 ## Rebuild from the source folder
 
 With Python and a .NET Framework C# compiler on the build machine, run `python3 windows/build.py`. The script looks for csc or mcs. Set CSC to a compiler path if needed. Use .NET Framework reference assemblies including Windows Forms and System.IO.Compression.FileSystem. For a new build, increment the version in Setup.cs, Launcher.cs, studio.html, manual.html and the docs. Each released version uses its own application directory. Users keep a private copy of the launcher there for the shortcut.
+
+## Prepare the two downloads
+
+Update the version in the two README download links and the matching source link. Build the launcher, then run `python3 package_release.py` from the source root. This writes the Windows and Linux ZIPs to `dist/v<version>/`. The Linux package has its own first-run script and uses the same application files as the Windows launcher. Test both extracted packages.
+
+For a release, tag the matching source commit as `v<version>` and attach both tested ZIPs to that GitHub release without renaming them. Include a short description of what changed and why. Check both download links and the source link after publication. The packaging script only creates local files.
 
 ## Updating the tools
 
@@ -19,6 +25,20 @@ Before updating pins, inspect each wheel’s layout. These wheels install direct
 The launcher starts one loopback-only server with a private input pipe and reads a private launch link from standard output. The URL fragment carries a session key that is separate from the script nonce. Keep the full link out of normal status text and logs. The server tracks each authenticated editor connection. It waits for a reconnect after the final connection breaks and lets accepted exports finish. Closing the launcher closes its pipe. The regular Python CLI retains its existing lifetime. Test the controller with `python3 -m unittest -v` from the source root.
 
 ## Change note
+
+Version 0.2.18 adds NWN palette row references to the original dye swatches and saves colour lists under the selected output folder. The private runtime is unchanged.
+
+Version 0.2.17 keeps the detailed model visible while the finished icon updates. The small preview identifies the output format and shows DDS compression when selected. The private runtime is unchanged.
+
+Version 0.2.16 lets builders inspect model geometry when a texture is missing. Affected surfaces render in opaque white and Studio names the missing resources in the preview and export report. The private runtime is unchanged.
+
+Version 0.2.15 adds texture name lookup and a shortcut to the file chooser so builders can find overrides in their scanned sources or add loose files. The private runtime is unchanged.
+
+Version 0.2.14 shows numbered swatches from the active material palettes and shortens the icon refresh delay to one second. The private runtime is unchanged.
+
+Version 0.2.13 separates the live model view from the finished icon. Zoom now reflects automatic fitting during rotation. Rebuild with the same private runtime as 0.2.12.
+
+Version 0.2.12 adds screen-relative rotation and a shared pivot for locked frames. Rebuild the launcher to include the updated editor, renderer and guide. The private runtime is unchanged.
 
 Version 0.2.11 updates the embedded editor and guide so **Open scene or queue** matches both save buttons. File names, formats and the private runtime are unchanged.
 
