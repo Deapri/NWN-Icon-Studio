@@ -2,6 +2,10 @@
 
 [Back to NWN Icon Studio](README.md) · [Downloads](README.md#downloads)
 
+## What changed in 0.2.19
+
+**Sources & output** now opens a dark file browser inside Icon Studio, so choosing assets and export folders keeps the same lighting as the editor. Jump to HAKs, Override and other available locations, filter files by name and select multiple files in priority order. Choosing an output folder keeps your place in the source browser. Existing saved paths and the search order are preserved.
+
 ## What changed in 0.2.18
 
 Hover over an **Original dyes** swatch to find the corresponding NWN palette row. Studio labels the closest match when the preview tint falls between rows. **Save list** now writes a new CSV to `colour-lists` in your chosen output folder and shows the saved filename.

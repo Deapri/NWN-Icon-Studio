@@ -1,4 +1,4 @@
-# NWN Icon Studio · 0.2.18 preview
+# NWN Icon Studio · 0.2.19 preview
 
 A local tool for making icon artwork from Neverwinter Nights models. Pick source archives and loose files, find models through a 2DA or by resource name, then render, compare and export. The browser provides controls. The renderer runs on the CPU. The editor works offline once setup is complete.
 
@@ -8,10 +8,10 @@ Choose your system and extract the ZIP before starting Studio.
 
 | Download | How to start |
 | --- | --- |
-| **[Download for Windows](https://github.com/Deapri/NWN-Icon-Studio/releases/download/v0.2.18/NWN-Icon-Studio-0.2.18-Windows.zip)** | Double-click **Start Icon Studio.exe**. [Windows setup](#start-on-windows) |
-| **[Download for Linux](https://github.com/Deapri/NWN-Icon-Studio/releases/download/v0.2.18/NWN-Icon-Studio-0.2.18-Linux.zip)** | Run `sh "Start Icon Studio.sh"` in the extracted folder. [Linux setup](#start-on-linux) |
+| **[Download for Windows](https://github.com/Deapri/NWN-Icon-Studio/releases/download/v0.2.19/NWN-Icon-Studio-0.2.19-Windows.zip)** | Double-click **Start Icon Studio.exe**. [Windows setup](#start-on-windows) |
+| **[Download for Linux](https://github.com/Deapri/NWN-Icon-Studio/releases/download/v0.2.19/NWN-Icon-Studio-0.2.19-Linux.zip)** | Run `sh "Start Icon Studio.sh"` in the extracted folder. [Linux setup](#start-on-linux) |
 
-[Changelog](https://github.com/Deapri/NWN-Icon-Studio/blob/main/CHANGELOG.md) · [Releases and older versions](https://github.com/Deapri/NWN-Icon-Studio/releases) · [Source code](https://github.com/Deapri/NWN-Icon-Studio/tree/v0.2.18) · [macOS and setup from source](#run-from-source) · [License](#license)
+[Changelog](https://github.com/Deapri/NWN-Icon-Studio/blob/main/CHANGELOG.md) · [Releases and older versions](https://github.com/Deapri/NWN-Icon-Studio/releases) · [Source code](https://github.com/Deapri/NWN-Icon-Studio/tree/v0.2.19) · [macOS and setup from source](#run-from-source) · [License](#license)
 
 **[Make your first icon](#first-icon)** or open **Manual** in Studio for a walkthrough that shows how to export a robe from NWN:EE in three colours. You supply the game files.
 
@@ -52,7 +52,7 @@ python3 -m venv .venv
 .venv/bin/python icon_studio.py
 ```
 
-Next time, run `sh "Start Icon Studio.sh"`. Tkinter enables native file dialogs. You can also type full paths. To build the Windows launcher from source, follow the [Windows build notes](windows/README.md).
+Next time, run `sh "Start Icon Studio.sh"`. Use the dark browser in **Sources & output** to select files and folders, or type full paths directly. To build the Windows launcher from source, follow the [Windows build notes](windows/README.md).
 
 ## All platforms
 
@@ -61,6 +61,8 @@ Use one editor tab. Open Studio from the launcher or use the full terminal link.
 The editor listens only on 127.0.0.1 and checks the origin and launch key. It runs with your account’s file permissions. Use trusted sources and recipes, and review older recipes for private paths before sharing them. It reads the sources you select, including companion BIFs for an explicit KEY, and exports beneath the folder you applied. New recipes use the selected source list in priority order. The editor asks for missing sources and keeps your chosen destination. Your browser downloads scenes and queues. Studio saves colour lists inside your output folder. For an offline workflow choose folders stored on this computer.
 
 ## First icon
+
+In **Sources & output**, choose a shortcut under **Places** or enter a folder path and press Enter. Filter by name and click files in priority order. Press Escape to cancel. When choosing a folder, open it before confirming.
 
 1. In **Sources & output**, add asset folders or individual HAK, ERF, MOD and loose files. Include materials, textures and tables as well as models. For base game resources, add the game's data/nwn_base.key file explicitly at the bottom. Its V1 BIF files need to be in the same directory. A directory scan will not open arbitrary KEY files.
 2. Arrange one path per line. First source wins for the same filename and type. Within a folder, loose files precede archives, followed by alphabetical path order. Put individual archives on separate lines when order matters. Check **Resolved files & conflicts**. A selected table can override table priority. This is a user-defined stack, independent of a running module.

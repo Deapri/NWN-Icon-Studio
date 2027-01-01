@@ -1,4 +1,4 @@
-# Windows launcher · 0.2.18
+# Windows launcher · 0.2.19
 
 Start Icon Studio.exe is a Windows Forms application compiled for AnyCPU. It embeds the application and its manual. The private runtime and the two Python packages are downloaded only during setup or repair. Setup never calls a system Python, package manager or script host.
 
@@ -25,6 +25,8 @@ Before updating pins, inspect each wheel’s layout. These wheels install direct
 The launcher starts one loopback-only server with a private input pipe and reads a private launch link from standard output. The URL fragment carries a session key that is separate from the script nonce. Keep the full link out of normal status text and logs. The server tracks each authenticated editor connection. It waits for a reconnect after the final connection breaks and lets accepted exports finish. Closing the launcher closes its pipe. The regular Python CLI retains its existing lifetime. Test the controller with `python3 -m unittest -v` from the source root.
 
 ## Change note
+
+Version 0.2.19 includes the dark file browser for source and output selection. The private runtime is unchanged.
 
 Version 0.2.18 adds NWN palette row references to the original dye swatches and saves colour lists under the selected output folder. The private runtime is unchanged.
 

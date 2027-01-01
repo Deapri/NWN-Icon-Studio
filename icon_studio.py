@@ -17,7 +17,7 @@ import threading
 import time
 import webbrowser
 
-from resources import Library
+from resources import Library, ARCHIVES, EXTS
 from painter import render,zoom_scale
 from studio import DEFAULTS, Scene, run, WEAPON, large_scenes, portable_jobs, diagnostic, preview_icon
 
@@ -107,6 +107,44 @@ def uri(im):
     buf=io.BytesIO()
     im.save(buf,format='PNG')
     return 'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode('ascii')
+
+
+def browse_sources(location,kind):
+    """List one directory for the desktop dialog without reading asset contents."""
+    if kind not in ('source','output','files') or not isinstance(location,str):
+        raise ValueError('Invalid folder request')
+    home=Path.home()
+    game=home/'.local/share/Neverwinter Nights'
+    if not game.is_dir():
+        game=home/'Documents/Neverwinter Nights'
+    places=[('Home',home),('NWN',game),('HAKs',game/'hak'),('Override',game/'override'),
+            ('Modules',game/'modules'),('Game data',home/'.local/share/Steam/steamapps/common/Neverwinter Nights/data'),
+            ('Projects',home/'Projects'),('Downloads',home/'Downloads')]
+    drives=getattr(os,'listdrives',None)
+    if drives:
+        places.extend((drive,Path(drive)) for drive in drives())
+    root=Path(location).expanduser() if location else (game if kind!='output' and game.is_dir() else home)
+    if not root.is_absolute():
+        raise ValueError('Enter an absolute folder path.')
+    entries=[]
+    allowed=ARCHIVES | EXTS | {'.key'}
+    try:
+        root=root.resolve(strict=True)
+        for child in root.iterdir():
+            if any(c in child.name for c in '\r\n'):
+                continue
+            try:
+                if child.is_dir():
+                    entries.append((child.name,str(child),None))
+                elif kind=='files' and child.suffix.lower() in allowed and child.is_file():
+                    entries.append((child.name,str(child),child.stat().st_size))
+            except OSError:
+                continue
+    except (OSError,RuntimeError) as exc:
+        raise ValueError('Cannot open that folder. Check the path and permissions.') from exc
+    entries.sort(key=lambda row:(row[2] is not None,row[0].casefold()))
+    return dict(path=str(root),name=root.name or str(root),parent=str(root.parent),entries=entries,
+                places=[(name,str(path)) for name,path in places if path.is_dir()])
 
 
 def pick(kind):
@@ -257,6 +295,8 @@ class Workspace:
         return None
 
     def api(self,action,d):
+        if action=='browse':
+            return browse_sources(d['path'],d['kind'])
         if action=='pick':
             return self.choose(d['kind'])
         if action=='progress':

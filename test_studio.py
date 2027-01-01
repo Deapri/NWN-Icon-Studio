@@ -291,6 +291,23 @@ class TestStudio(unittest.TestCase):
             self.assertTrue(ui.api('stop',{}))
             self.assertFalse(ui.advance(2,2))
 
+    def test_browse_icon_sources(self):
+        ui=Workspace({})
+        for name in ('sample.HAK','nwn_base.key','a.plt','ignore.txt'):
+            (self.src/name).touch()
+        (self.src/'nested').mkdir()
+        def listing(kind):
+            return ui.api('browse',dict(kind=kind,path=str(self.src)))['entries']
+        files={name for name,_,_ in listing('files')}
+        self.assertTrue({'sample.HAK','nwn_base.key','a.plt','nested'}<=files)
+        self.assertNotIn('ignore.txt',files)
+        for kind in ('source','output'):
+            self.assertEqual([name for name,_,_ in listing(kind)],['nested'])
+        with self.assertRaises(ValueError):
+            listing('other')
+        with self.assertRaises(ValueError):
+            ui.api('browse',dict(kind='files',path='relative'))
+
     def test_single_picker_timeout_and_cleanup(self):
         ui=Workspace({})
         with patch('subprocess.Popen') as spawn:

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NWN Icon Studio · 0.2.18</title>
+<title>NWN Icon Studio · 0.2.19</title>
 <style>
 :root{color-scheme:dark;--ground:#101719;--panel:#192225;--line:#344246;--paper:#f2eee4;--mute:#a3b4b6;--gold:#f1c283;--green:#94d7c0;--sun:#ffd79d}
 *{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--paper);font:14px/1.45 system-ui,sans-serif}
@@ -93,6 +93,33 @@ dialog .bar{margin-top:7px}.actions{justify-content:flex-end;margin-top:18px}#pi
 [hidden]{display:none!important}
 @media(max-width:1000px){main{grid-template-columns:minmax(230px,33%) 1fr}#center{position:static}#tools{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:start}#tools .block{border:0}#summary{display:none}}
 @media(max-width:690px){main{display:flex;flex-direction:column;padding:10px}#tools{display:block}#results{height:132px}header{padding:12px}header button{font-size:12px;padding:6px}.push{margin-left:0}#stage{height:315px}}
+
+.sourcePicker{--bg:var(--ground);--muted:var(--mute);--jade:var(--green);display:none}
+.sourcePicker[open]{display:block}
+.sourcePicker .row{display:flex;gap:9px;align-items:center}
+.sourcePicker h2{margin:0}.sourcePicker small{color:var(--gold)}
+.sourcePicker .on{background:#40382c;border-color:var(--gold);color:var(--gold)}
+.sourcePicker .pickerNav input{width:0}
+.sourcePicker{width:min(790px,95vw);box-shadow:0 24px 90px #0009}
+.sourcePicker::backdrop{background:#060c10b8}
+.pickerNav{margin:16px 0 12px}.pickerNav input{flex:1;color:var(--jade)}
+.pickerBody{display:grid;grid-template-columns:145px minmax(0,1fr);gap:16px;margin-bottom:16px}
+.pickerPlaces{display:flex;flex-direction:column;gap:5px;border-right:1px solid var(--line);padding-right:12px}
+.pickerPlaces small{margin:10px 8px}.pickerPlaces button{text-align:left}
+.pickerPlaces button:not(.on){background:transparent;border-color:transparent}
+.pickerBody input{width:100%;margin-bottom:8px}
+.pickerList{height:clamp(150px,43vh,420px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px;scrollbar-color:#405256 var(--bg)}
+.pickerList p{padding:0 12px}
+.pickerList button{width:100%;display:flex;gap:10px;text-align:left;align-items:center;background:transparent;border:1px solid transparent;padding:8px}
+.pickerList button:hover{background:#213033}
+.pickerList button[aria-pressed=true]{background:#40382c;border-color:#9c805b;color:var(--gold)}
+.pickerList button span:first-child,.sourcePicker [role=status]{overflow-wrap:anywhere}
+.pickerList button span:last-child{margin-left:auto;white-space:nowrap;font-size:12px;color:var(--muted)}
+.pickerFile:before,.pickerFolder:before{content:'';flex:none;width:14px;height:14px;border:1px solid #61797c;border-radius:3px}
+.pickerFile[aria-pressed=true]:before{content:'✓';background:var(--gold);color:var(--bg);line-height:14px;text-align:center}
+.pickerFolder:before{background:var(--gold);clip-path:polygon(0 10%,40% 10%,55% 26%,100% 26%,100% 95%,0 95%);border:0;width:17px}
+.sourcePicker [role=status]{font-size:13px;color:var(--muted)}.sourcePicker .gold{flex:none}
+@media(max-width:600px){.pickerBody{display:block}.pickerPlaces{flex-direction:row;overflow:auto;padding:0 0 8px;border:0}.pickerPlaces small,.sourcePicker .row small{display:none}.pickerPlaces button{white-space:nowrap}.sourcePicker{padding:12px}}
 </style></head>
 <body>
 <header><svg viewBox="0 0 40 40" fill="none" stroke="#edbf82" stroke-width="1.6"><path d="M20 2 37 12v16L20 38 3 28V12Z M3 12l17 10 17-10 M20 22v16 M12 7l17 10v10 M28 7 11 17v10"/><path d="M20 9 26 13 20 17 14 13Z" fill="#edbf82"/></svg>
@@ -795,9 +822,104 @@ function dialog(){
  $('remember').checked=rememberPaths
  $('paths').value=paths.join('\n');$('out').value=output;txt('pickError','');$('dialog').showModal()
 }
+let lastSourceDirectory='';
+function pickStudioSources(kind){
+ const folder=kind!=='files',outputMode=kind==='output'
+ function el(tag,parent,text){
+  const node=document.createElement(tag)
+  if(text!==undefined)node.textContent=text
+  parent.append(node)
+  return node
+ }
+ return new Promise(resolve=>{
+  const box=el('dialog',document.body);box.className='sourcePicker';
+  box.setAttribute('aria-labelledby','pickerTitle');
+  const head=el('div',box);head.className='row';
+  el('small',head,outputMode?'Output':'Sources');
+  el('h2',head,outputMode?'Choose a folder':folder?'Add a folder':'Add files').id='pickerTitle';
+  function button(parent,label,action,cls=''){
+   const b=el('button',parent,label);b.className=cls;b.onclick=action;return b
+  }
+  button(head,'Cancel',()=>box.close(),'push');
+  const nav=el('div',box);nav.className='row pickerNav';
+  const up=button(nav,'↑ Up',()=>load(current.parent));
+  const path=el('input',nav);path.setAttribute('aria-label','Folder path');path.spellcheck=false;
+  button(nav,'Go',()=>load(path.value));
+  path.onkeydown=e=>{if(e.key==='Enter')load(path.value)};
+  const body=el('div',box);body.className='pickerBody';
+  const places=el('div',body);places.className='pickerPlaces';
+  const main=el('div',body);
+  const filter=el('input',main);filter.type='search';filter.placeholder=folder?'Filter folders…':'Filter files and folders…';
+  filter.setAttribute('aria-label','Filter entries');
+  const list=el('div',main);list.className='pickerList';
+  const foot=el('div',box);foot.className='row';
+  const info=el('span',foot);info.setAttribute('role','status');
+  const confirm=button(foot,outputMode?'Use this folder':folder?'Add this folder':'Add files',finish,'gold push');
+  const selected=new Set();
+  let current,result=[],serial=0;
+  box.onclose=()=>{serial++;box.remove();resolve(result)};
+  function status(){
+   info.textContent=folder?'Current folder · '+current.name:selected.size+' selected';
+   confirm.disabled=!folder&&!selected.size
+  }
+  function render(){
+   list.replaceChildren();
+   const query=filter.value.toLowerCase();
+   const rows=current.entries.filter(([name])=>name.toLowerCase().includes(query));
+   if(!rows.length)el('p',list,query?'No matches.':folder?'No subfolders. You can select this folder.':'No supported files or folders.');
+   let next=0;
+   function append(){
+    for(const [name,full,size] of rows.slice(next,next+150)){
+     const dir=size===null;
+     const b=button(list,'',()=>{
+      if(dir){load(full);return}
+      if(selected.has(full))selected.delete(full);
+      else{
+       selected.add(full)
+      }
+      b.setAttribute('aria-pressed',String(selected.has(full)));status()
+     },dir?'pickerFolder':'pickerFile');
+     if(!dir)b.setAttribute('aria-pressed',String(selected.has(full)));
+     el('span',b,name);
+     el('span',b,dir?'›':size>=1048576?(size/1048576).toFixed(1)+' MB':Math.ceil(size/1024)+' KB')
+    }
+    next+=150;
+    if(next<rows.length){const more=button(list,'Show more',()=>{more.remove();append()})}
+   }
+   append();list.scrollTop=0;status()
+  }
+  filter.oninput=()=>{if(current)render()};
+  async function load(location){
+   const id=++serial;
+   confirm.disabled=true;filter.disabled=true;up.disabled=true;list.inert=true;info.textContent='Reading folder…';
+   try{
+    const data=await api('browse',{path:location,kind});
+    if(id!==serial)return;
+    if(data.error)throw Error(data.error);
+    current=data;if(!outputMode)lastSourceDirectory=data.path;path.value=data.path;
+    up.disabled=data.path===data.parent;filter.disabled=false;list.inert=false;
+    filter.value='';places.replaceChildren();el('small',places,'Places');
+    for(const [name,p] of data.places)button(places,name,()=>load(p),p===data.path?'on':'');
+    render()
+   }catch(e){
+    if(id!==serial)return;
+    info.textContent=e.message;list.inert=false;filter.disabled=!current;up.disabled=!current||current.path===current.parent;
+    if(current){path.value=current.path;confirm.disabled=!folder&&!selected.size}
+    if(!current&&location)load('')
+   }
+  }
+  function finish(){
+   if(!current||confirm.disabled)return;
+   result=folder?[current.path]:[...selected];box.close()
+  }
+  box.showModal();load(outputMode?$('out').value.trim():lastSourceDirectory)
+ })
+}
 async function pick(kind){
  try{
- const items=await api('pick',{kind})
+ txt('pickError','')
+ const items=await pickStudioSources(kind)
+ if(!items.length)return
  if(kind==='output'){if(items.length)$('out').value=items[0]}
  else $('paths').value=[$('paths').value.trim(),...items].filter(Boolean).join('\n')
  }catch(e){txt('pickError',e.message)}
