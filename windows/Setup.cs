@@ -23,7 +23,7 @@ namespace IconStudio {
     }
 
     internal sealed class Setup {
-        internal const string Version="0.2.19";
+        internal const string Version="0.2.22";
         internal const string Title="NWN Icon Studio";
         internal const string Launcher="Start Icon Studio.exe";
         internal readonly string Root, Runtime, App;

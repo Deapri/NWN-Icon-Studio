@@ -2,6 +2,18 @@
 
 [Back to NWN Icon Studio](README.md) · [Downloads](README.md#downloads)
 
+## What changed in 0.2.22
+
+Startup restores the output folder and scans remembered sources in order. The header shows progress. Missing locations appear inline so you can reconnect a drive and choose **Rescan**.
+
+## What changed in 0.2.21
+
+**Open image** in **Spells & icons** now accepts BMP, GIF, TIFF, ICO, PCX, QOI, JFIF and compatible Photoshop composites.
+
+## What changed in 0.2.20
+
+**Spells & icons** adds a pixel editor for creating and converting artwork. Look up spell and feat icons in your own sources, preview them at game size, and export a checked 24-bit or 32-bit TGA.
+
 ## What changed in 0.2.19
 
 **Sources & output** now opens a dark file browser inside Icon Studio, so choosing assets and export folders keeps the same lighting as the editor. Jump to HAKs, Override and other available locations, filter files by name and select multiple files in priority order. Choosing an output folder keeps your place in the source browser. Existing saved paths and the search order are preserved.

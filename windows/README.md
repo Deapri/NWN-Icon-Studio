@@ -1,4 +1,4 @@
-# Windows launcher · 0.2.19
+# Windows launcher · 0.2.22
 
 Start Icon Studio.exe is a Windows Forms application compiled for AnyCPU. It embeds the application and its manual. The private runtime and the two Python packages are downloaded only during setup or repair. Setup never calls a system Python, package manager or script host.
 
@@ -26,6 +26,8 @@ The launcher starts one loopback-only server with a private input pipe and reads
 
 ## Change note
 
+For a local preview, build the launcher and run `python3 package_release.py --local`. This bundles the matching source without requiring a published tag.
+
 Version 0.2.19 includes the dark file browser for source and output selection. The private runtime is unchanged.
 
 Version 0.2.18 adds NWN palette row references to the original dye swatches and saves colour lists under the selected output folder. The private runtime is unchanged.
@@ -44,7 +46,7 @@ Version 0.2.12 adds screen-relative rotation and a shared pivot for locked frame
 
 Version 0.2.11 updates the embedded editor and guide so **Open scene or queue** matches both save buttons. File names, formats and the private runtime are unchanged.
 
-Version 0.2.10 stores the last applied source order and output folder under `%LOCALAPPDATA%\NWN Icon Studio\locations.json`, outside the version folder. Refresh reuses the running library. A new session shows the saved paths for review before scanning. Check refresh, restart and opting out when testing an upgrade.
+Version 0.2.10 stores the last applied source order and output folder under `%LOCALAPPDATA%\NWN Icon Studio\locations.json`, outside the version folder. Refresh reuses the running library. Since 0.2.22 a new session scans remembered paths automatically. Check refresh, restart and opting out when testing an upgrade.
 
 Version 0.2.9 embeds the revised guide for a stock NWN:EE robe. Builders can use the same example with only the game’s base archives. The versioned application folder ensures that an existing installation opens the revised manual. The launcher uses the same runtime as 0.2.8.
 

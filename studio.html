@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NWN Icon Studio · 0.2.19</title>
+<title>NWN Icon Studio · 0.2.22</title>
 <style>
 :root{color-scheme:dark;--ground:#101719;--panel:#192225;--line:#344246;--paper:#f2eee4;--mute:#a3b4b6;--gold:#f1c283;--green:#94d7c0;--sun:#ffd79d}
 *{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--paper);font:14px/1.45 system-ui,sans-serif}
@@ -120,12 +120,26 @@ dialog .bar{margin-top:7px}.actions{justify-content:flex-end;margin-top:18px}#pi
 .pickerFolder:before{background:var(--gold);clip-path:polygon(0 10%,40% 10%,55% 26%,100% 26%,100% 95%,0 95%);border:0;width:17px}
 .sourcePicker [role=status]{font-size:13px;color:var(--muted)}.sourcePicker .gold{flex:none}
 @media(max-width:600px){.pickerBody{display:block}.pickerPlaces{flex-direction:row;overflow:auto;padding:0 0 8px;border:0}.pickerPlaces small,.sourcePicker .row small{display:none}.pickerPlaces button{white-space:nowrap}.sourcePicker{padding:12px}}
+#art{width:min(1060px,97vw);max-height:94vh}
+.artLayout{display:grid;grid-template-columns:1fr 1.14fr 1fr;gap:22px;margin-top:12px}
+.artLayout>div{min-width:0}.artLayout .bar{margin:9px 0}
+#art select,#art input{font-size:13px}#art [hidden]{display:none}
+#aRows{margin:7px 0;padding:4px}#aRows option{padding:3px}
+#art hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+#aOrigin,#aStatus,#aCount{overflow-wrap:anywhere}#aStatus{flex:1;color:var(--green)}
+#aSliders label{margin:7px 0}#aSliders output{float:right;color:var(--gold)}
+#aTool{width:auto;flex:1}
+.aStage{margin:10px 0;display:grid;place-items:center;background:#101719;min-height:260px;border:1px solid var(--line);padding:8px}
+#aZoom{display:block;touch-action:none;cursor:crosshair;image-rendering:pixelated;max-width:100%;background:repeating-conic-gradient(#364148 0 25%,#253138 0 50%) 0/16px 16px}
+.aBacking{padding:7px;background:#090f12}.aBacking.light{background:#eee8db}.aBacking canvas{display:block}
+@media(max-width:850px){.artLayout{grid-template-columns:1fr 1fr}.artLayout>div:last-child{grid-column:1/-1}}
+@media(max-width:550px){.artLayout{display:block}}
 </style></head>
 <body>
 <header><svg viewBox="0 0 40 40" fill="none" stroke="#edbf82" stroke-width="1.6"><path d="M20 2 37 12v16L20 38 3 28V12Z M3 12l17 10 17-10 M20 22v16 M12 7l17 10v10 M28 7 11 17v10"/><path d="M20 9 26 13 20 17 14 13Z" fill="#edbf82"/></svg>
-<h1>NWN Icon Studio</h1><span id="summary"></span>
-<button id="setup" class="push">Sources &amp; output</button><button id="load">Open scene or queue</button><input hidden type="file" id="recipe" accept=".json"><button id="save">Save scene</button>
-<a class="help" href="/manual.html" target="_blank" rel="noopener" title="Open the manual in a new tab">Manual ↗</a>
+<h1>NWN Icon Studio</h1><span id="summary" role="status" aria-live="polite"></span>
+<button id="setup" class="push">Sources &amp; output</button><button id="artOpen">Spells &amp; icons</button><button id="load">Open scene or queue</button><input hidden type="file" id="recipe" accept=".json"><button id="save">Save scene</button>
+<a class="help" href="/manual.html" target="_blank" rel="noopener" title="Open the manual in a new tab">User Manual ↗</a>
 </header>
 <div id="error" role="alert"></div>
 <main>
@@ -247,6 +261,39 @@ dialog .bar{margin-top:7px}.actions{justify-content:flex-end;margin-top:18px}#pi
 </div>
 </section>
 </main>
+<dialog id="art" aria-labelledby="artTitle">
+<div class="title"><h2 id="artTitle">Icon artwork</h2><a class="help push" href="/manual.html#art" target="_blank" rel="noopener">User Manual ↗</a><form method="dialog"><button>Close</button></form></div>
+<div class="artLayout">
+<div>
+<label>Icon use<select id="aKind"></select></label>
+<p id="aTable"></p>
+<label>Find by label, row or resource<input id="aQuery" type="search" maxlength="128" placeholder="Barkskin"></label>
+<select id="aRows" size="5" aria-label="Matching icons"></select>
+<p id="aCount"></p>
+<button id="aTarget">Use selected name and size</button>
+<hr>
+<label>Source image<input id="aFile" list="aNames" placeholder="is_barkskin.tga" autocomplete="off"></label><datalist id="aNames"></datalist>
+<div class="bar"><button id="aFetch">Load source</button><button id="aBrowse">Open image…</button><button id="aNew">New</button></div>
+<input id="aLocal" type="file" hidden>
+<p id="aOrigin">Start with an image or paint on the empty canvas.</p>
+</div>
+<div>
+<div class="title"><span class="tag">Pixel preview</span><span id="aSize" class="mute"></span></div>
+<div class="aStage"><canvas id="aZoom"></canvas></div>
+<div class="bar"><select id="aTool" aria-label="Pixel tool"><option>Move</option><option>Paint</option><option>Erase</option><option>Restore</option><option>Sample</option></select><input id="aInk" aria-label="Brush colour" type="color" value="#ffca76"><button id="aUndo">Undo</button></div>
+<div class="bar"><small>Actual size</small><div class="aBacking"><canvas id="aActual"></canvas></div><div class="aBacking light"><canvas id="aLight"></canvas></div></div>
+<p>Drag to position. Paint edits one output pixel at a time. Restore reveals the image below.</p>
+</div>
+<div>
+<div class="title"><span class="tag">Adjust image</span><button id="aReset" class="mini">Reset adjustments</button></div>
+<div id="aSliders"></div>
+<div class="bar"><label><input type="checkbox" id="aFlip"> Mirror</label><label><input type="checkbox" id="aSharp"> Nearest pixel</label></div>
+<div class="bar"><label>Output size<select id="aDims"></select></label><label>Format<select id="aBits"><option value="32">TGA · 32-bit alpha</option><option value="24">TGA · 24-bit RGB</option></select></label></div>
+<label id="aMatteLabel" hidden>Flatten background <input id="aMatte" type="color" value="#141c20"></label>
+<label>Resource name · no extension<input id="aName" placeholder="is_barkskin"></label>
+</div></div>
+<div class="actions"><span id="aStatus" role="status"></span><button id="aDownload">Download TGA</button><button class="gold" id="aExport">Export to output</button></div>
+</dialog>
 <dialog id="paletteDialog" aria-labelledby="paletteTitle" aria-describedby="paletteHint">
 <div class="title"><h2 id="paletteTitle"></h2><form method="dialog"><button autofocus>Close</button></form></div>
 <p id="paletteSource"></p>
@@ -928,12 +975,16 @@ async function scan(list,out,remember){
  if(scanning||busy)throw Error('Wait for the current operation to finish.')
  if(list.length>limits.sources)throw Error('Choose up to '+limits.sources+' sources.')
  scanning=true;allow()
+ if(!version)txt('summary','Loading sources…')
  try{
    const result=await api('scan',{paths:list,output:out,remember})
    if(remember!==undefined)rememberPaths=remember
    await useLibrary(result)
    if(result.locationWarning)err(result.locationWarning)
- }finally{scanning=false;allow()}
+ }finally{
+  if(!version)txt('summary','Check Sources & output.')
+  scanning=false;allow()
+ }
 }
 async function useLibrary(result){
  txt('listSaved','')
@@ -1023,7 +1074,7 @@ async function save(all=false){
 $('dialog').addEventListener('close',()=>{pendingRecipe=null})
 listen('setup',dialog);listen('pathBtn',dialog);listen('close',()=>$('dialog').close())
 listen('files',()=>pick('files'));listen('folder',()=>pick('source'));listen('choose',()=>pick('output'))
-listen('scan',()=>version?scan(paths,output):dialog())
+listen('scan',()=>version||paths.length?scan(paths,output):dialog())
 listen('apply',async()=>{
  try{
   txt('pickError','Scanning…')
@@ -1376,9 +1427,206 @@ async function trackDesktopTab(signal){
  }
  if(!signal.aborted)err('Studio has stopped. Open NWN Icon Studio from your desktop to start a new session.')
 }
+function initArt(targets,formats,maxBytes){
+ const a=k=>$('a'+k),val=k=>a(k).value,say=(k,s)=>txt('a'+k,s)
+ const fields=[['Scale',10,500,100],['Rotation',-180,180,0],['Brightness',-100,100,0],['Contrast',-100,100,0],['Saturation',0,200,100],['Hue',-180,180,0],['Alpha cutoff',0,255,0]]
+ let image=null,w=32,h=32,x=0,y=0,rows=[],edits=new Map(),undos=[],drag=null,seq=0,loadID=0
+ const canvas=a('Zoom'),ctx=canvas.getContext('2d',{willReadFrequently:true})
+ function message(s,error=false){say('Status',s);a('Status').style.color=error?'#ffb295':''}
+ function guard(fn){return async()=>{try{await fn()}catch(e){message(e.message,true)}}}
+ for(const key in targets)option(a('Kind'),key,key)
+ for(const [key,min,max,start] of fields){
+  const label=document.createElement('label'),slider=document.createElement('input'),out=document.createElement('output')
+  slider.type='range';slider.id='a'+key;slider.min=min;slider.max=max;slider.value=start;slider.setAttribute('aria-label',key)
+  label.append(key,out,slider);a('Sliders').append(label)
+  slider.oninput=render
+ }
+ function frame(){
+  const scale=Math.min(300/w,300/h)
+  canvas.style.width=Math.floor(scale*w)+'px'
+  for(const c of [canvas,a('Actual'),a('Light')]){c.width=w;c.height=h}
+  say('Size',w+' × '+h);render()
+ }
+ function render(){
+  message('')
+  const rgb=val('Bits')==='24'
+  a('MatteLabel').hidden=!rgb
+  for(const [key] of fields)a(key).previousElementSibling.value=val(key)
+  ctx.clearRect(0,0,w,h)
+  if(image){
+   const s=Math.min(w/image.width,h/image.height)*val('Scale')/100
+   ctx.save();ctx.imageSmoothingEnabled=!a('Sharp').checked;ctx.imageSmoothingQuality='high'
+   ctx.translate(w/2+x,h/2+y);ctx.rotate(val('Rotation')*Math.PI/180);ctx.scale(a('Flip').checked?-1:1,1)
+   ctx.drawImage(image,-image.width*s/2,-image.height*s/2,image.width*s,image.height*s);ctx.restore()
+  }
+  const im=ctx.getImageData(0,0,w,h),d=im.data
+  const ang=val('Hue')*Math.PI/180,c=Math.cos(ang),sn=Math.sin(ang),sat=val('Saturation')/100
+  const br=+val('Brightness')*2.55,cont=1+val('Contrast')/100,cut=+val('Alpha cutoff')
+  for(let i=0;i<d.length;i+=4){
+   const r=d[i],g=d[i+1],b=d[i+2],l=(r+g+b)/3
+   const delta=[b-g,r-b,g-r]
+   for(let k=0;k<3;k++){
+    const shifted=l+sat*((d[i+k]-l)*c+delta[k]*sn/Math.sqrt(3))
+    d[i+k]=(shifted-127.5)*cont+127.5+br
+   }
+   if(d[i+3]<cut)d[i+3]=0
+  }
+  for(const [i,pixel] of edits)d.set(pixel,i*4)
+  ctx.putImageData(im,0,0)
+  if(rgb){ctx.save();ctx.globalCompositeOperation='destination-over';ctx.fillStyle=val('Matte');ctx.fillRect(0,0,w,h);ctx.restore()}
+  for(const k of ['Actual','Light']){
+   const g=a(k).getContext('2d');g.clearRect(0,0,w,h);g.drawImage(canvas,0,0)
+  }
+  a('Undo').disabled=!undos.length
+ }
+ function reset(){for(const [k,,,v] of fields)a(k).value=v;x=y=0;a('Flip').checked=a('Sharp').checked=false;render()}
+ for(const k of ['Flip','Sharp','Bits','Matte'])a(k).oninput=render
+ a('Reset').onclick=reset
+ a('Name').oninput=()=>message('')
+ function clearPixels(){
+  if(edits.size&&!confirm('Discard painted pixels to replace the image or change size?'))return false
+  edits.clear();undos=[];return true
+ }
+ function dims(size){
+  const [nw,nh]=size.split('×').map(Number)
+  if((w!==nw||h!==nh)&&!clearPixels())return false
+  w=nw;h=nh;a('Dims').value=size;frame();return true
+ }
+ a('Dims').onchange=()=>{if(!dims(val('Dims')))a('Dims').value=w+'×'+h}
+ let kind=val('Kind')
+ function changeKind(){
+  const [table,column,side]=targets[val('Kind')]
+  if(!dims(side+'×'+side)){a('Kind').value=kind;return}
+  kind=val('Kind')
+  say('Table',table+'.2da · '+column)
+  const sizes=kind==='Inventory'?[32,64].flatMap(n=>[1,2,3,4,5].map(m=>n+'×'+m*32)):[w+'×'+h]
+  if(kind==='Effects')sizes.push('16×16')
+  a('Dims').replaceChildren(...sizes.map(s=>new Option(s,s)));a('Query').value='';search()
+ }
+ async function search(){
+  const id=++seq
+  rows=[];a('Rows').replaceChildren();a('Target').disabled=true
+  if(!version){say('Count','Scan sources to use 2DA names.');return}
+  say('Count','Looking up icons…')
+  try{
+   const r=await api('art-rows',{target:kind,query:val('Query')})
+   if(id!==seq)return
+   rows=r.rows
+   for(const item of rows)option(a('Rows'),item.row+' · '+item.label+' · '+item.ref,item.ref)
+   a('Rows').selectedIndex=rows.length?0:-1
+   a('Target').disabled=!rows.length
+   say('Count',!r.source?'Table unavailable. You can still import or paint.':r.more?'First 100 matches. Narrow your search.':rows.length+(rows.length===1?' match · ':' matches · ')+r.source)
+  }catch(e){if(id===seq)say('Count',e.message)}
+ }
+ let timer
+ a('Kind').onchange=changeKind
+ a('Query').oninput=()=>{seq++;a('Target').disabled=true;clearTimeout(timer);timer=setTimeout(search,220)}
+ a('Target').onclick=()=>{
+  const item=rows[a('Rows').selectedIndex];if(!item)return
+  if(kind==='Inventory'){
+   const size=item.slot.map(n=>Number(n)*32).join('×')
+   if(!Array.from(a('Dims').options).some(o=>o.value===size)){message('Unsupported inventory footprint. Check the base item.',true);return}
+   if(!dims(size))return
+  }
+  a('Name').value=item.ref;a('File').value=item.files.length===1?item.files[0]:''
+  if(item.files.length>1){
+   a('Names').replaceChildren(...item.files.map(n=>new Option(n,n)))
+   message('Multiple formats share this name. Choose the source explicitly and check for conflicts in game.',true);return
+  }
+  message(item.files.length?'Available images · '+item.files.join(', ')+'. Load a source or use your own art.':'No matching artwork in sources. Supply your own image.')
+ }
+ let lookup
+ a('File').oninput=()=>{clearTimeout(lookup);lookup=setTimeout(guard(async()=>{
+  const query=val('File').trim()
+  if(!version||query.length<2)return
+  const names=await api('icons',{query})
+  if(query===val('File').trim())a('Names').replaceChildren(...names.filter(n=>/\.(dds|png|tga)$/i.test(n)).map(n=>new Option(n,n)))
+ }),220)}
+ async function load(job,name){
+  const id=++loadID
+  const result=await job
+  const img=new Image();img.src=result.image;await img.decode()
+  if(id!==loadID||!clearPixels())return
+  image=img;a('Tool').value='Move';a('Bits').value=result.bits===24?'24':'32';reset()
+  if(!val('Name'))a('Name').value=name.toLowerCase().replace(/\.[^.]*$/,'').replace(/[^a-z0-9_]/g,'').slice(0,16)
+  say('Origin',result.origin+' · '+result.size.join(' × ')+(result.bits?' · '+result.bits+' bit':'')+(result.size.includes(1)?' · Possible placeholder. Check other formats.':''))
+  if(result.size.includes(1))message('Possible placeholder. Check other formats with this resource name.',true)
+  else if(result.size[0]!==w||result.size[1]!==h)message('Source size differs. Check the scaled preview before export.')
+ }
+ a('Fetch').onclick=guard(async()=>{
+  const name=val('File').toLowerCase().trim()
+  await load(api('art-image',{name}),name)
+ })
+ a('New').onclick=()=>{
+  if(!clearPixels())return
+  ++loadID;image=null;a('Name').value=a('File').value='';a('Bits').value='32';a('Tool').value='Paint'
+  say('Origin','Blank canvas');reset()
+ }
+ a('Local').accept=formats.map(ext=>'.'+ext).join(',')
+ a('Browse').title='Up to 2.8 MB · '+formats.join(', ').toUpperCase()
+ a('Browse').onclick=()=>a('Local').click()
+ a('Local').onchange=guard(async()=>{
+  const f=a('Local').files[0];if(!f)return
+  a('Local').value=''
+  if(f.size>maxBytes)throw Error('Open image accepts up to 2.8 MB. Add larger PNG, TGA or DDS files in Sources & output, or save a smaller copy.')
+  const reader=new FileReader()
+  const data=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('Cannot read file'));reader.readAsDataURL(f)})
+  await load(api('art-import',{ext:f.name.toLowerCase().split('.').pop(),data}),f.name)
+ })
+ function point(e){
+  const r=canvas.getBoundingClientRect()
+  return [Math.floor((e.clientX-r.left)*w/r.width),Math.floor((e.clientY-r.top)*h/r.height)]
+ }
+ canvas.onpointerdown=e=>{
+  if(e.button!==0)return
+  const [u,v]=point(e)
+  if(val('Tool')==='Sample'){
+   a('Ink').value='#'+Array.from(ctx.getImageData(u,v,1,1).data.slice(0,3),n=>n.toString(16).padStart(2,'0')).join('')
+   a('Tool').value='Paint';return
+  }
+  if(val('Tool')!=='Move'){undos.push(new Map(edits));if(undos.length>20)undos.shift()}
+  canvas.setPointerCapture(e.pointerId);drag=[u,v,x,y];canvas.onpointermove(e)
+ }
+ canvas.onpointermove=e=>{
+  if(!canvas.hasPointerCapture(e.pointerId)||!drag)return
+  const [u,v]=point(e),[i,j,left,top]=drag
+  if(val('Tool')==='Move'){x=left+u-i;y=top+v-j}
+  else{
+   const n=Math.max(1,Math.abs(u-i),Math.abs(v-j))
+   const ink=val('Ink').slice(1).match(/../g).map(b=>parseInt(b,16))
+   for(let k=0;k<=n;k++){
+    const px=Math.round(i+(u-i)*k/n),py=Math.round(j+(v-j)*k/n),index=py*w+px
+    if(px<0||py<0||px>=w||py>=h)continue
+    if(val('Tool')==='Restore')edits.delete(index)
+    else edits.set(index,val('Tool')==='Erase'?[0,0,0,0]:[...ink,255])
+   }
+   drag=[u,v]
+  }
+  render()
+ }
+ a('Undo').onclick=()=>{if(undos.length){edits=undos.pop();render()}}
+ for(const k of ['Download','Export'])a(k).onclick=guard(async()=>{
+  const name=val('Name').trim().toLowerCase()
+  if(k==='Export'&&!output)throw Error('Choose an output folder in Sources & output or use Download TGA.')
+  const bytes=ctx.getImageData(0,0,w,h).data
+  let raw=''
+  for(let i=0;i<bytes.length;i+=4096)raw+=String.fromCharCode(...bytes.subarray(i,i+4096))
+  const pixels=btoa(raw)
+  const r=await api('art-export',{pixels,width:w,height:h,bits:+val('Bits'),name,target:kind,output:k==='Export'?output:''})
+  if(r.download){
+   const link=document.createElement('a')
+   link.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(r.download),c=>c.charCodeAt(0))]))
+   link.download=name+'.tga';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+  }
+  message('Verified TGA · '+(r.path||name+'.tga'))
+ })
+ $('artOpen').onclick=()=>{$('art').showModal();search();render()}
+ changeKind()
+}
 async function init(){
  const r=await api('init')
  limits=r.limits
+ initArt(r.iconTargets,r.artInputs,r.artBytes)
  for(const id of ['filter','pattern','flatName','textureQuery'])$(id).maxLength=limits.queryChars
  $('colours').maxLength=limits.colourBytes
  if(r.desktop){
@@ -1394,13 +1642,15 @@ async function init(){
  if(r.active){
   if(r.jobs.length)pendingRecipe=r
   await useLibrary(r.active)
- }else if(r.prefill)dialog()
- else if(paths.length){
+ }else if(paths.length){
   if(r.jobs.length)pendingRecipe=r
   await scan(paths,output)
  }else if(r.jobs.length)chooseRecipeSources(r)
- else dialog()
- if(r.locationWarning&&!r.active)txt($('dialog').open?'pickError':'error',r.locationWarning)
+ else txt('summary','Choose Sources & output to add game files.')
+ if(r.locationWarning&&!r.active)err(r.locationWarning)
 }
-init().catch(e=>{if(!$('dialog').open)dialog();txt('pickError',e.message)})
+init().catch(e=>{
+ txt('summary','Check Sources & output.')
+ err(e)
+})
 </script></body></html>

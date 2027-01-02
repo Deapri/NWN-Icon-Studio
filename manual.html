@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NWN Icon Studio · Quick guide</title>
+<title>NWN Icon Studio · User Manual</title>
 <style>
 :root{--ink:#193739;--body:#283b3b;--muted:#506564;--teal:#08665d;--rule:#cdd8d1;--paper:#fffdf7;--cream:#f4f1e7}
 *{box-sizing:border-box}
@@ -74,12 +74,13 @@ footer{margin-top:32px;font-size:14px;color:var(--muted)}
 <body id="top">
 <header><div>
 <svg width="33" height="33" viewBox="0 0 40 40" fill="none" stroke="#edbf82" stroke-width="1.6" aria-hidden="true"><path d="M20 2 37 12v16L20 38 3 28V12Z M3 12l17 10 17-10 M20 22v16 M12 7l17 10v10 M28 7 11 17v10"/><path d="M20 9 26 13 20 17 14 13Z" fill="#edbf82"/></svg>
-NWN Icon Studio <small>Quick guide · 0.2.19</small>
+NWN Icon Studio <small>User Manual · 0.2.22</small>
 </div></header>
 <main>
 <nav aria-label="Guide sections">
 <span>What do you need?</span>
 <a href="#first">Make my first icon</a>
+<a href="#art">Spells and powers</a>
 <a href="#colours">Try three robe colours</a>
 <a href="#save">Save or export?</a>
 <a href="#queue">Make a batch</a>
@@ -107,6 +108,18 @@ NWN Icon Studio <small>Quick guide · 0.2.19</small>
 <aside><strong>Find your PNG.</strong> Open the new <code>icon-run-…</code> folder in your chosen destination, then open <code>001</code>. Look for <code>ipf_robe006.png</code>. Each export gets a new folder. The original robe and inventory icon stay in the game files.</aside>
 <h3>Prefer browsing by row?</h3>
 <p>Choose <code>parts_robe.2da</code> under <strong>Source 2DA</strong>. Choose <strong>Row</strong> 6 and set <strong>Body prefix</strong> to <code>pfh0</code>. Click <code>pfh0_robe006</code> in the results. Both routes open the same model. The row selects the design and the prefix selects the body it fits.</p>
+</section>
+<section id="art" class="newpage">
+<h2>Make a spell or power icon</h2>
+<p>Open <strong>Spells &amp; icons</strong>. Select <strong>Spells and powers</strong> to look up <code>IconResRef</code> in spells.2da. For a power listed under feats, choose <strong>Feats</strong> to read <code>Icon</code> in feat.2da. Studio uses the first matching table in your scanned sources. Search by row, label or resource name.</p>
+<ol>
+<li>Select a row and choose <strong>Use selected name and size</strong>. This sets the export target while leaving your artwork in place. Use <strong>Load source</strong> to edit the referenced image. If several formats exist, pick a filename explicitly. Check for a competing DDS before testing your TGA.</li>
+<li>Alternatively choose <strong>Open image</strong> for PNG, JPEG (including JFIF), WebP, TGA, DDS, BMP, GIF, TIFF, ICO, PCX, QOI or PSD up to 2.8 MB. Animated images use the first frame, TIFF uses the first page and ICO uses the largest image. For Photoshop, save an 8-bit RGB PSD with a compatible merged image. Layers are not editable here. Check transparency on both backgrounds and use a PNG copy if the composite looks wrong. Add larger PNG, DDS or TGA files through Sources &amp; output. Choose <strong>New</strong> to draw from scratch.</li>
+<li>Fit your artwork with Scale, drag with Move and adjust colours. Nearest pixel keeps hard edges. Alpha cutoff clears faint pixels. Paint, Erase and Restore operate on the final grid. Undo reverses up to 20 brush strokes. Inspect the actual size on both backgrounds.</li>
+<li>Spells and feats use 32×32. Match the original bit depth when replacing a TGA. Use 32-bit alpha for transparency or 24-bit RGB to flatten against the chosen colour. Other targets include actions, skills, classes, domains, item spells, master feats, effects, traps and inventory. Check the inventory footprint against baseitems.2da. The editor supports one or two columns up to five rows. For dyeable PLT output use the main scene tools.</li>
+<li>Enter a resource name of up to 16 lowercase letters, digits or underscores without an extension. <strong>Download TGA</strong> uses your browser. <strong>Export to output</strong> writes a new icon-run folder. Both verify an uncompressed TGA by decoding it and comparing its pixels. Export before closing Studio. Scene recipes do not include this canvas.</li>
+</ol>
+<p>The table, archives and game remain unchanged. A new resource name needs a matching reference in the game. Test the installed icon in its actual menu and quickbar.</p>
 </section>
 <section id="colours" class="newpage">
 <div class="eyebrow">Icon dyes &nbsp; / &nbsp; Colour list</div>
@@ -236,7 +249,7 @@ Metal 1, 2 · Cloth 1, 2 · Leather 1, 2
 </ol>
 <h3>When you come back</h3>
 <p>Studio remembers your source order and output folder after a successful <strong>Apply &amp; scan</strong>. Refreshing the tab brings back the open library. Use <strong>Rescan</strong> if you edited a file. Save your scene or queue before refreshing to keep your work.</p>
-<p>When you start Studio again, review the paths and click <strong>Apply &amp; scan</strong>. You can change a missing path or reconnect a drive first. On a shared PC, clear <strong>Remember these paths on this computer</strong> before applying. A successful scan then removes any saved paths from your settings.</p>
+<p>At startup, Studio scans remembered sources in order and restores the output folder automatically. If a location is unavailable, reconnect it and choose <strong>Rescan</strong> or correct the path in <strong>Sources &amp; output</strong>. On a shared PC, clear <strong>Remember these paths on this computer</strong> before applying. A successful scan then removes any saved paths from your settings.</p>
 </section>
 <section id="install" class="newpage">
 <h2>Start on Windows</h2>

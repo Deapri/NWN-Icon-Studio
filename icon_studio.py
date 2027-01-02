@@ -10,6 +10,9 @@ import json
 import os
 from pathlib import Path
 import secrets
+import re
+from PIL import Image
+from resources import rgba_pixels
 import subprocess
 import sys
 import tempfile
@@ -40,7 +43,7 @@ def locations_file():
 
 
 def read_locations(path):
-    """Read form defaults only. Never resolve, probe or scan saved sources here."""
+    """Validate stored paths. The editor requests a scan after startup."""
     if path.is_symlink() or not path.is_file():
         return {}
     with path.open('rb') as f:
@@ -107,6 +110,89 @@ def uri(im):
     buf=io.BytesIO()
     im.save(buf,format='PNG')
     return 'data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode('ascii')
+
+
+# Table name, icon column and default width in pixels.
+ICON_TARGETS={
+    'Spells and powers':('spells','iconresref',32),
+    'Feats':('feat','icon',32),'Master feats':('masterfeats','icon',32),
+    'Actions':('actions','iconresref',32),'Item spells':('iprp_spells','icon',32),
+    'Skills':('skills','icon',32),'Classes':('classes','icon',32),
+    'Domains':('domains','icon',32),'Effects':('effecticons','icon',32),
+    'Traps':('traps','iconresref',64),'Inventory':('baseitems','defaulticon',32)
+}
+
+def target_icons(lib,d):
+    table,column,_=ICON_TARGETS[d['target']]
+    query=d['query'].lower().strip()
+    lib.check_mapping(query)
+    source=lib.default(table+'.2da')
+    found=[]
+    for row,r in lib.rows(source).items():
+        ref=r.get(column,'').lower()
+        label=r.get('label','')
+        if not re.fullmatch('[a-z0-9_]{1,16}',ref) or query not in f'{row} {label} {ref}'.lower():
+            continue
+        matches=[ref+suffix for suffix in ('.tga','.dds','.png') if ref+suffix in lib.files]
+        slot=[r.get(k,'') for k in ('invslotwidth','invslotheight')]
+        found.append(dict(row=row,label=label[:128],ref=ref,files=matches,slot=slot))
+        if len(found)>L.ICON_MATCHES:
+            break
+    return dict(source=source,rows=found[:L.ICON_MATCHES],more=len(found)>L.ICON_MATCHES)
+
+def icon_art(lib,name):
+    ext=name.rpartition('.')[2]
+    if ext not in ('tga','png','dds') or name not in lib.files:
+        raise ValueError('Choose a scanned TGA, PNG or DDS image.')
+    item=lib.files[name][0]
+    data=item.read()
+    return art_preview(data,ext,item.origin)
+
+ART_INPUTS={ext:ext for ext in ('png','jpeg','webp','dds','tga','bmp','gif','tiff','ico','pcx','qoi','psd')}
+ART_INPUTS.update(jpg='jpeg',jfif='jpeg',tif='tiff')
+ART_BYTES=2_800_000
+
+def art_preview(data,ext,origin):
+    if ext=='dds' and len(data)<20:
+        raise ValueError('Incomplete DDS header.')
+    pixels=rgba_pixels(data,ext)[::-1]
+    image=Image.fromarray(pixels)
+    original=image.size
+    image.thumbnail((1024,1024),Image.Resampling.LANCZOS)
+    return dict(image=uri(image),size=original,origin=origin,bits=data[16] if ext=='tga' else None)
+
+def export_art(d):
+    name=d['name']
+    if not re.fullmatch('[a-z0-9_]{1,16}',name) or re.fullmatch('con|prn|aux|nul|(?:com|lpt)[0-9]',name):
+        raise ValueError('Use 1–16 lowercase letters, digits or underscores and avoid reserved device names.')
+    kind=d['target']
+    side=ICON_TARGETS[kind][2]
+    w,h,bits=d['width'],d['height'],d['bits']
+    sizes={(side,side)}
+    if kind=='Inventory':
+        sizes={(x*32,y*32) for x in (1,2) for y in range(1,6)}
+    if kind=='Effects':
+        sizes.add((16,16))
+    if any(type(v)!=int for v in (w,h,bits)) or (w,h) not in sizes or bits not in (24,32):
+        raise ValueError('Unsupported dimensions or colour depth for this icon.')
+    raw=base64.b64decode(d['pixels'],validate=True)
+    if len(raw)!=w*h*4:
+        raise ValueError('Incorrect icon pixel count.')
+    im=Image.frombytes('RGBA',(w,h),raw)
+    if not im.getbbox():
+        raise ValueError('The icon is fully transparent.')
+    if bits==24:
+        if im.getchannel('A').getextrema()!=(255,255):
+            raise ValueError('Flatten on a background colour before exporting RGB.')
+        im=im.convert('RGB')
+    buf=io.BytesIO()
+    im.save(buf,'TGA',compression=None,orientation=-1)
+    data=buf.getvalue()
+    with Image.open(io.BytesIO(data),formats=['TGA']) as check:
+        if (data[2]!=2 or data[16:18]!=bytes([bits,bits-24]) or
+                check.size!=im.size or check.tobytes()!=im.tobytes()):
+            raise ValueError('TGA validation failed.')
+    return data
 
 
 def browse_sources(location,kind):
@@ -222,7 +308,7 @@ class Workspace:
                 self.initial['locationWarning']='Could not read saved paths. Choose your sources and output folder again.'
             self.remember=saved.get('remember',True)
             if saved.get('paths') and not any(initial.get(k) for k in ('paths','output','jobs','sourceOrder')):
-                self.initial.update(saved,prefill=True)
+                self.initial.update(saved)
         self.lib=None
         self.approved={}
         self.pending=None
@@ -309,12 +395,11 @@ class Workspace:
             raise Busy('Studio is still working. Retry after the current operation finishes.')
         try:
             if action=='init':
-                info=dict(defaults=DEFAULTS,limits=L.editor_limits(),remember=self.remember,**self.initial)
+                info=dict(artInputs=list(ART_INPUTS),artBytes=ART_BYTES,iconTargets=ICON_TARGETS,defaults=DEFAULTS,limits=L.editor_limits(),remember=self.remember,**self.initial)
                 if self.lib is not None:
                     # Refresh reuses the applied scan without invalidating another tab.
                     info['active']=self.library_info()
                     info.update(paths=info['active']['paths'],output=info['active']['output'])
-                    info.pop('prefill',None)
                     info.pop('locationWarning',None)
                 return info
             if action=='scan':
@@ -339,9 +424,40 @@ class Workspace:
                         except (OSError,ValueError):
                             result['locationWarning']='Scan complete. Could not update saved paths. Previous settings may still be on disk.'
                 return result
+            if action=='art-import':
+                ext=ART_INPUTS.get(d['ext'])
+                if not ext:
+                    raise ValueError('Unsupported image type. Try a PNG copy.')
+                data=base64.b64decode(d['data'],validate=True)
+                if len(data)>ART_BYTES:
+                    raise ValueError('Choose an image up to 2.8 MB.')
+                if ext=='psd' and (len(data)<26 or data[:6]!=b'8BPS\x00\x01' or
+                        data[22:26]!=b'\x00\x08\x00\x03' or int.from_bytes(data[12:14],'big') not in (3,4)):
+                    raise ValueError('Choose an 8-bit RGB Photoshop composite or export a PNG copy.')
+                note={'gif':'first frame','tiff':'first page','psd':'saved composite','ico':'largest icon'}.get(ext)
+                origin='Local file · '+ext.upper()+(' · '+note if note else '')
+                try:
+                    return art_preview(data,ext,origin)
+                except (OSError,SyntaxError,KeyError,IndexError) as exc:
+                    raise ValueError('Cannot decode this image. Try a flattened PNG copy.') from exc
+            if action=='art-export':
+                data=export_art(d)
+                if not d.get('output'):
+                    return dict(download=base64.b64encode(data).decode())
+                if self.version!=d.get('version') or not self.output or str(self.output)!=d['output']:
+                    raise ValueError('Check the output folder and scan again.')
+                dest=Path(tempfile.mkdtemp(prefix='icon-run-',dir=self.output))
+                file=dest/(d['name']+'.tga')
+                with file.open('xb') as stream:
+                    stream.write(data)
+                return dict(path=dest.name+'/'+file.name)
             lib=self.lib
             if lib is None or self.version!=d.get('version'):
                 raise ValueError('Sources changed. Scan them again.')
+            if action=='art-rows':
+                return target_icons(lib,d)
+            if action=='art-image':
+                return icon_art(lib,d['name'])
             if action=='palette':
                 return palette_swatches(lib,d.get('material'))
             if action in ('find','icons','range'):
@@ -564,11 +680,11 @@ def serve(initial,port,launch,launcher=False):
                     return self.write(json.dumps({'error':str(exc)}).encode(),429)
             if session and self.path=='/session':
                 return self.track_editor()
-            exporting=session is not None and self.path in ('/export','/save-list')
+            exporting=session is not None and self.path in ('/export','/save-list','/art-export')
             if exporting and not session.enter(editor=False):
                 return self.send_error(503)
             try:
-                if self.path in ('/scan','/model','/preview','/export','/recipe','/save-list'):
+                if self.path in ('/scan','/model','/preview','/export','/recipe','/save-list','/art-export','/art-image','/art-rows','/art-import'):
                     if not large_requests.acquire(blocking=False):
                         return self.write(b'{"error":"Studio is busy. Retry after the current operation."}',429)
                     try:

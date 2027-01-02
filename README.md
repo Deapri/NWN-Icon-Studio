@@ -1,6 +1,10 @@
-# NWN Icon Studio · 0.2.19 preview
+# NWN Icon Studio · 0.2.22 preview
 
 A local tool for making icon artwork from Neverwinter Nights models. Pick source archives and loose files, find models through a 2DA or by resource name, then render, compare and export. The browser provides controls. The renderer runs on the CPU. The editor works offline once setup is complete.
+
+Studio automatically scans remembered sources at startup. Use **Sources & output** to change their order or turn off remembering.
+
+Use **Spells & icons** to paint or convert artwork, look up the resource name in your game tables and export a verified TGA. See the [User Manual](manual.html#art) for artwork conversion and TGA export.
 
 ## Downloads
 
@@ -8,12 +12,12 @@ Choose your system and extract the ZIP before starting Studio.
 
 | Download | How to start |
 | --- | --- |
-| **[Download for Windows](https://github.com/Deapri/NWN-Icon-Studio/releases/download/v0.2.19/NWN-Icon-Studio-0.2.19-Windows.zip)** | Double-click **Start Icon Studio.exe**. [Windows setup](#start-on-windows) |
-| **[Download for Linux](https://github.com/Deapri/NWN-Icon-Studio/releases/download/v0.2.19/NWN-Icon-Studio-0.2.19-Linux.zip)** | Run `sh "Start Icon Studio.sh"` in the extracted folder. [Linux setup](#start-on-linux) |
+| **[Download for Windows](https://github.com/Deapri/NWN-Icon-Studio/releases/download/v0.2.22/NWN-Icon-Studio-0.2.22-Windows.zip)** | Double-click **Start Icon Studio.exe**. [Windows setup](#start-on-windows) |
+| **[Download for Linux](https://github.com/Deapri/NWN-Icon-Studio/releases/download/v0.2.22/NWN-Icon-Studio-0.2.22-Linux.zip)** | Run `sh "Start Icon Studio.sh"` in the extracted folder. [Linux setup](#start-on-linux) |
 
-[Changelog](https://github.com/Deapri/NWN-Icon-Studio/blob/main/CHANGELOG.md) · [Releases and older versions](https://github.com/Deapri/NWN-Icon-Studio/releases) · [Source code](https://github.com/Deapri/NWN-Icon-Studio/tree/v0.2.19) · [macOS and setup from source](#run-from-source) · [License](#license)
+[Changelog](https://github.com/Deapri/NWN-Icon-Studio/blob/main/CHANGELOG.md) · [Releases and older versions](https://github.com/Deapri/NWN-Icon-Studio/releases) · [Source code](https://github.com/Deapri/NWN-Icon-Studio/tree/v0.2.22) · [macOS and setup from source](#run-from-source) · [License](#license)
 
-**[Make your first icon](#first-icon)** or open **Manual** in Studio for a walkthrough that shows how to export a robe from NWN:EE in three colours. You supply the game files.
+**[Make your first icon](#first-icon)** or open **User Manual** in Studio for a walkthrough that shows how to export a robe from NWN:EE in three colours. You supply the game files.
 
 ## Start on Windows
 

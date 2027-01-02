@@ -193,17 +193,23 @@ class TestStudio(unittest.TestCase):
         for data in (recipe,report):
             self.assertNotIn(output,json.dumps(data,ensure_ascii=False).replace('\\\\','\\'))
             self.assertNotIn('remember',data)
-        # A disconnected source remains editable. Launch never attempts to scan it.
+        # An automatic scan must preserve the stored paths even when a source disappears.
+        saved=file.read_bytes()
+        fresh=Workspace({},file)
+        info=fresh.api('init',{})
+        loaded=fresh.api('scan',dict(paths=info['paths'],output=info['output']))
+        self.assertEqual(loaded['paths'],paths)
+        self.assertEqual(loaded['output'],output)
+        self.assertEqual(file.read_bytes(),saved)
         extra.rmdir()
         reopened=Workspace({},file)
         init=reopened.api('init',{})
-        self.assertTrue(init['prefill'])
         self.assertEqual(init['paths'],paths)
         self.assertEqual(init['output'],output)
         self.assertIsNone(reopened.lib)
         self.assertIsNone(reopened.output)
         with self.assertRaises(ValueError):
-            reopened.api('scan',dict(paths=paths,output=output,remember=True))
+            reopened.api('scan',dict(paths=paths,output=output))
         self.assertEqual(Workspace({},file).api('init',{})['paths'],paths)
 
     def test_locations_opt_out_and_explicit_overrides(self):
@@ -214,7 +220,7 @@ class TestStudio(unittest.TestCase):
         before=file.read_bytes()
         for args in (dict(paths=['from-cli']),dict(output='from-cli'),dict(jobs=[{}])):
             init=Workspace(args,file).api('init',{})
-            self.assertNotIn('prefill',init)
+            self.assertEqual(init.get('paths'),args.get('paths'))
             for k,v in args.items():
                 self.assertEqual(init[k],v)
         ui.api('scan',dict(paths=paths))  # automatic scan or Rescan
@@ -227,7 +233,7 @@ class TestStudio(unittest.TestCase):
         self.assertEqual(ui.api('init',{})['active']['paths'],paths)
         restarted=Workspace({},file).api('init',{})
         self.assertFalse(restarted['remember'])
-        self.assertNotIn('prefill',restarted)
+        self.assertFalse(restarted.get('paths'))
         ui.api('scan',dict(paths=paths,remember=True))
         self.assertEqual(Workspace({},file).api('init',{})['output'],'')
 
@@ -238,7 +244,7 @@ class TestStudio(unittest.TestCase):
             file.write_bytes(raw)
             init=Workspace({},file).api('init',{})
             self.assertIn('locationWarning',init)
-            self.assertNotIn('prefill',init)
+            self.assertFalse(init.get('paths'))
         file.write_text(json.dumps(args))
         with patch.object(L,'LOCATION_BYTES',8):
             self.assertIn('locationWarning',Workspace({},file).api('init',{}))
@@ -1107,6 +1113,77 @@ class TestStudio(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'regular colour-lists'):
             ui.api('save-list',dict(version=v,output=str(self.root),colourList='96'))
         self.assertFalse(list(self.src.glob('*.csv')))
+
+    def test_art_targets_and_sources(self):
+        (self.src/'spells.2da').write_text('2DA V2.0\n\nLabel IconResRef\n1 Power is_power\n2 Empty ****\n')
+        (self.src/'feat.2da').write_text('2DA V2.0\n\nLabel Icon\n22 Power ife_power\n')
+        im=Image.new('RGB',(32,32))
+        im.putpixel((0,0),(211,15,25))
+        im.save(self.src/'is_power.tga')
+        im.save(self.src/'is_power.png')
+        ui=Workspace({})
+        v=ui.api('scan',dict(paths=[str(self.src)]))['version']
+        for target,ref in [('Spells and powers','is_power'),('Feats','ife_power')]:
+            hit=ui.api('art-rows',dict(version=v,target=target,query='power'))
+            self.assertEqual([x['ref'] for x in hit['rows']],[ref])
+            self.assertEqual(hit['rows'][0]['files'],['is_power.tga','is_power.png'] if ref=='is_power' else [])
+        img=ui.api('art-image',dict(version=v,name='is_power.tga'))
+        self.assertEqual(img['bits'],24)
+        with Image.open(io.BytesIO(base64.b64decode(img['image'].split(',')[1]))) as decoded:
+            self.assertEqual(decoded.convert('RGB').tobytes(),im.tobytes())
+        with self.assertRaises(ValueError):
+            ui.api('art-image',dict(version=v,name='../is_power.tga'))
+
+    def test_art_extra_formats(self):
+        ui=Workspace({})
+        im=Image.new('RGB',(32,32),(245,16,16))
+        im.paste((15,16,245),(0,16,32,32))
+        def read(ext,raw):
+            result=ui.api('art-import',dict(ext=ext,data=base64.b64encode(raw).decode()))
+            with Image.open(io.BytesIO(base64.b64decode(result['image'].split(',')[1]))) as preview:
+                self.assertEqual(preview.size,im.size)
+                self.assertGreater(preview.getpixel((8,4))[0],210)
+                self.assertGreater(preview.getpixel((8,24))[2],210)
+                return preview.getpixel((0,0))
+        for ext,fmt in [('bmp','BMP'),('gif','GIF'),('tif','TIFF'),('tiff','TIFF'),
+                        ('ico','ICO'),('pcx','PCX'),('qoi','QOI'),('jfif','JPEG')]:
+            with self.subTest(ext=ext):
+                buf=io.BytesIO()
+                options=dict(save_all=True,append_images=[Image.new('RGB',im.size)]) if fmt in ('GIF','TIFF') else {}
+                source=im.copy()
+                if fmt in ('ICO','TIFF','QOI'):
+                    source=im.convert('RGBA')
+                    source.putpixel((0,0),(0,0,0,0))
+                source.save(buf,fmt,**options)
+                if source.mode=='RGBA':
+                    self.assertEqual(read(ext,buf.getvalue())[3],0)
+                else:
+                    read(ext,buf.getvalue())
+        header=struct.pack('>4sH6xHIIHHIIIH',b'8BPS',1,3,32,32,8,3,0,0,0,0)
+        read('psd',header+b''.join(channel.tobytes() for channel in im.split()))
+        for ext,data in [('svg',b'<svg/>'),('psd',b'invalid'),('bmp',bytes(2_800_001))]:
+            with self.assertRaises(ValueError):
+                read(ext,data)
+
+    def test_art_safe_output(self):
+        ui=Workspace({})
+        v=ui.api('scan',dict(paths=[str(self.src)],output=str(self.root)))['version']
+        rgba=bytes([100,200,56,255])*1023+bytes([127,12,99,241])
+        job=dict(name='is_example',target='Spells and powers',width=32,height=32,bits=32,
+                 version=v,pixels=base64.b64encode(rgba).decode())
+        data=base64.b64decode(ui.api('art-export',job)['download'])
+        self.assertEqual((data[2],data[16],data[17]),(2,32,8))
+        with Image.open(io.BytesIO(data)) as im:
+            self.assertEqual(im.tobytes(),rgba)
+        for bad in [dict(name='../x'),dict(name='con'),dict(name='a'*17),dict(bits=24),
+                    dict(width=64),dict(pixels=''),dict(output=str(self.src)),dict(bits=16),
+                    dict(pixels=base64.b64encode(bytes(4096)).decode())]:
+            with self.assertRaises(ValueError):
+                ui.api('art-export',dict(job,**bad))
+        job.update(output=str(self.root),bits=24,pixels=base64.b64encode(rgba[:-1]+b'\xff').decode())
+        p=self.root/ui.api('art-export',job)['path']
+        self.assertEqual(p.read_bytes()[16:18],bytes([24,0]))
+        self.assertNotEqual(p,self.root/ui.api('art-export',job)['path'])
 
     def test_original_dyes_follow_active_palette_midtone(self):
         (self.src/'ipf_robe039.plt').write_bytes(encode_plt(self.a))
